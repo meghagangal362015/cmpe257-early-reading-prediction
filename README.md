@@ -9,7 +9,7 @@ A reproduction and extension of Shangguan et al., *Scalable Early Childhood Read
 | Final presentation | [`257-01 Final Presentation.pdf`](257-01%20Final%20Presentation.pdf) |
 | Project proposal | [`CMPE-257-01_Project-Proposal.pdf`](CMPE-257-01_Project-Proposal.pdf) |
 | Neural-network report | [`reports/Supriya_Neural_Network_REPORT.md`](reports/Supriya_Neural_Network_REPORT.md) |
-| Interactive demo | [`reports/Demo.html`](reports/Demo.html) (open in a browser) |
+| Interactive demo | [`reports/Demo.html`](reports/Demo.html) (open in a browser); source code in [`demo/`](demo/README.md) |
 
 ## Contents
 
@@ -428,6 +428,36 @@ The commands for the seed, pretraining-scope, evaluation-row, collapse, pretrain
 
 On Windows, keep the folder path short; paths over 260 characters make figure saving fail.
 
+### Running the interactive demo
+
+The demo shown at the presentation is [`reports/Demo.html`](reports/Demo.html). It is a single self-contained HTML file: the data, model outputs and charts are all inside it, so it needs no Python, no install and no server.
+
+Its source code is in [`demo/`](demo/README.md): `index.html` (page structure), `css/` (styles), `js/app.js` (charts, explorers and the student screener) and `js/data.js` (the results the page shows). `python demo/build.py` combines them into `reports/Demo.html`; the build reproduces the presented file exactly. `demo/index.html` also runs directly in a browser.
+
+1. Clone or download the repository:
+
+   ```bash
+   git clone https://github.com/meghagangal362015/cmpe257-early-reading-prediction.git
+   ```
+
+2. Open `reports/Demo.html` in any modern browser (Chrome, Firefox, Safari or Edge), for example by double-clicking it, or from a terminal:
+
+   ```bash
+   open reports/Demo.html        # macOS
+   xdg-open reports/Demo.html    # Linux
+   start reports\Demo.html       # Windows
+   ```
+
+It works offline; only the web fonts are loaded from Google Fonts, and the page falls back to system fonts without them. The same page is hosted at <https://ragwort15.github.io/cmpe257-early-reading-prediction/reports/Demo.html> (the link on the last slide).
+
+| Tab | What it shows |
+|---|---|
+| Paper vs ours | Our results next to the paper's Table 1 |
+| Predict a student | Enter a student's fall Word Identification and Word Attack scores and see each model's prediction, best model first |
+| ECRI dataset | The students, schools and features, how the labels are made, and views of the 16 features (covariance matrix, t-SNE map, multicollinearity) |
+| Models | Each model's results on the same 706 students and school folds, with controls for its settings that show the gap between training and test accuracy |
+| Extended models | The tuning and extension studies, including SVM grid search and the MaskMLP diagnostics |
+
 ## 10. Repository structure
 
 ```text
@@ -436,6 +466,9 @@ cmpe257-early-reading-prediction/
 ├── requirements.txt
 ├── 257-01 Final Presentation.pdf
 ├── CMPE-257-01_Project-Proposal.pdf
+├── demo/                            # interactive demo source (see demo/README.md)
+│   ├── index.html, css/, js/        # page, styles, app logic and data
+│   └── build.py                     # builds reports/Demo.html
 ├── src/
 │   └── build_dataset.py             # raw ECRI CSVs -> data/processed/ecri_combined.csv
 ├── data/
@@ -455,7 +488,7 @@ cmpe257-early-reading-prediction/
 ├── reports/
 │   ├── Supriya_Neural_Network_REPORT.md   # full neural-network reproduction report
 │   ├── dataset_summary.md                 # combined-dataset notes
-│   └── Demo.html                          # interactive demo
+│   └── Demo.html                          # interactive demo (single file, built from demo/)
 └── results/
     ├── *.csv, *.png                 # traditional-model results and figures
     ├── decision_tree_overfitting/
