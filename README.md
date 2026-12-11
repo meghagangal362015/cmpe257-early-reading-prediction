@@ -9,7 +9,7 @@ A reproduction and extension of Shangguan et al., *Scalable Early Childhood Read
 | Final presentation | [`257-01 Final Presentation.pdf`](257-01%20Final%20Presentation.pdf) |
 | Project proposal | [`CMPE-257-01_Project-Proposal.pdf`](CMPE-257-01_Project-Proposal.pdf) |
 | Neural-network report | [`reports/Supriya_Neural_Network_REPORT.md`](reports/Supriya_Neural_Network_REPORT.md) |
-| Interactive demo | [`reports/Demo.html`](reports/Demo.html) (open in a browser) |
+| Interactive demo | [`reports/Demo.html`](reports/Demo.html) (open in a browser); source code in [`demo/`](demo/README.md) |
 
 ## Contents
 
@@ -432,6 +432,8 @@ On Windows, keep the folder path short; paths over 260 characters make figure sa
 
 The demo shown at the presentation is [`reports/Demo.html`](reports/Demo.html). It is a single self-contained HTML file: the data, model outputs and charts are all inside it, so it needs no Python, no install and no server.
 
+Its source code is in [`demo/`](demo/README.md): `index.html` (page structure), `css/` (styles), `js/app.js` (charts, explorers and the student screener) and `js/data.js` (the results the page shows). `python demo/build.py` combines them into `reports/Demo.html`; the build reproduces the presented file exactly. `demo/index.html` also runs directly in a browser.
+
 1. Clone or download the repository:
 
    ```bash
@@ -464,6 +466,9 @@ cmpe257-early-reading-prediction/
 ├── requirements.txt
 ├── 257-01 Final Presentation.pdf
 ├── CMPE-257-01_Project-Proposal.pdf
+├── demo/                            # interactive demo source (see demo/README.md)
+│   ├── index.html, css/, js/        # page, styles, app logic and data
+│   └── build.py                     # builds reports/Demo.html
 ├── src/
 │   └── build_dataset.py             # raw ECRI CSVs -> data/processed/ecri_combined.csv
 ├── data/
@@ -483,7 +488,7 @@ cmpe257-early-reading-prediction/
 ├── reports/
 │   ├── Supriya_Neural_Network_REPORT.md   # full neural-network reproduction report
 │   ├── dataset_summary.md                 # combined-dataset notes
-│   └── Demo.html                          # interactive demo
+│   └── Demo.html                          # interactive demo (single file, built from demo/)
 └── results/
     ├── *.csv, *.png                 # traditional-model results and figures
     ├── decision_tree_overfitting/
