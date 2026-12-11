@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="css/base.css">
+<title>Early Reading Prediction</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/style.css">
+
+<section id="cover" class="cover pad" hidden>
+  <div class="in cover-in">
+    <div class="lbl" style="color:var(--bandmuted)">CMPE 257 · San José State University</div>
+    <h1>Early Prediction of Reading Performance</h1>
+    <p class="sub">Reproducing Shangguan et al., <b>NeurIPS 2024</b>, on the ECRI first-grade dataset: from 16 start-of-year
+      measures, predict which children will make above-average reading growth by spring.</p>
+    <a class="start" href="#dryrun">Start <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<header class="band pad">
+  <div class="in">
+    <div class="lbl" style="color:var(--bandmuted)">CMPE 257 · San José State University</div>
+    <h1><a href="#start" style="color:inherit;text-decoration:none" title="Back to the title page">Early Prediction of Reading Performance</a></h1>
+    <p class="sub">Reproducing Shangguan et al., <b>NeurIPS 2024</b>, on the ECRI first-grade dataset: from 16 start-of-year
+      measures, predict which children will make above-average reading growth by spring.</p>
+    <nav class="main" aria-label="Sections">
+      <a href="#dryrun" data-v="dryrun">Predict a student</a>
+      <a href="#paper" data-v="paper">Models</a>
+      <a href="#t1" data-v="t1">Paper vs ours</a>
+    </nav>
+  </div>
+</header>
+
+<main class="pad"><div class="in">
+  <!-- OVERVIEW -->
+  <section class="view" id="v-overview" hidden>
+    <div>
+      <h2 class="vh">Can we spot slow reading growth in the fall?</h2>
+      <p class="lead">Teachers need to know early which first graders will fall behind. We train models on what is known at the
+        start of the year and test them on schools they have never seen.</p>
+    </div>
+    <div class="flow">
+      <div class="st"><b>16 fall features</b><span>8 reading tests, 3 about the student, 5 about the classroom</span></div>
+      <div class="ar">→</div>
+      <div class="st"><b>Model</b><span>linear, tree, ensemble, neural network</span></div>
+      <div class="ar">→</div>
+      <div class="st"><b>Progress label</b><span>high growth if the spring gain beats the control group's average gain</span></div>
+      <div class="ar">→</div>
+      <div class="st"><b>Test on new schools</b><span>5-fold cross-validation grouped by school</span></div>
+    </div>
+    <div class="panel">
+      <h3>Model results <small>same 706 students, same school folds</small></h3>
+      <div class="picker" style="background:var(--bg)"><label for="ov-sel">Select a model</label><select id="ov-sel"></select><span class="who2" id="ov-who"></span></div>
+      <div id="ov-card"></div>
+      <p class="note">Mean over 5 school-grouped folds. Neural networks: mean over 3 seeds × 5 folds on the same 706 students.</p>
+    </div>
+
+  </section>
+
+  <section class="view" id="v-t1" hidden>
+    <div>
+      <h2 class="vh">Paper vs ours</h2>
+      <p class="lead">The paper's Table 1 next to our reproduction on the same folds and rows.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Paper Table 1 vs our reproduction <small>936 students, all students subset</small></h3>
+        <div class="controls">
+          <div class="seg" id="t1-split"><button data-v="school" class="on">School split</button><button data-v="student">Student split</button></div>
+          <div class="seg" id="t1-metric" hidden><button data-v="acc" class="on">Accuracy</button></div>
+        </div></div>
+      <div class="legend"><span><i style="background:var(--p)"></i>Paper</span><span><i style="background:var(--a3)"></i>Ours</span></div>
+      <div id="t1-chart" class="grid2"></div>
+      <p class="note">Same folds and rows for all six models (Supriya's controlled comparison). Traditional models land within about 0.02 of the paper; the neural models about 0.08 below.</p>
+    </div>
+  </section>
+
+  <!-- DRY RUN -->
+  <section class="view" id="v-dryrun" hidden>
+    <div>
+      <h2 class="vh">Predict a student</h2>
+      <p class="lead">Enter a first grader's <b>fall</b> test scores. Each model predicts whether the student will <b>perform better</b> by spring, meaning their score grows more than the average student's in the control group.</p>
+    </div>
+    <div class="panel">
+      <div class="dr-in">
+        <label>Woodcock Word Identification (fall score)<input type="number" id="dr-wid" min="0" max="62" value="15"><small>usual range 0 to 62, typical 15</small></label>
+        <label>Woodcock Word Attack (fall score)<input type="number" id="dr-wda" min="0" max="30" value="7"><small>usual range 0 to 30, typical 7</small></label>
+        <button id="dr-go" class="mxb">Predict</button>
+      </div>
+    </div>
+    <div id="dr-out" hidden>
+      <div class="panel" id="dr-best"></div>
+      <div class="panel">
+        <h3>What each model predicts <small>best model first</small></h3>
+        <div class="scroll"><table class="mt" id="dr-tab"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATASET -->
+  <section class="view" id="v-dataset" hidden>
+    <div>
+      <h2 class="vh">ECRI dataset</h2>
+      <p class="lead">Enhanced Core Reading Instruction study: first graders tested in the fall and again in the spring.
+        Classrooms were assigned to the ECRI reading intervention or to a control group.</p>
+    </div>
+    <div class="tiles">
+      <div class="tile"><span class="k">Students</span><span class="v">6,916</span><span class="s">first graders</span></div>
+      <div class="tile"><span class="k">Schools</span><span class="v">44</span><span class="s">groups for CV</span></div>
+      <div class="tile"><span class="k">Teachers</span><span class="v">171</span><span class="s">classrooms</span></div>
+      <div class="tile"><span class="k">Features</span><span class="v">16</span><span class="s">all from the fall</span></div>
+      <div class="tile"><span class="k">Targets</span><span class="v">2</span><span class="s">Word ID, Word Attack</span></div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Who can be used</h3>
+        <div class="funnel">
+          <div class="f" style="background:color-mix(in srgb,var(--navy) 10%,var(--surface))"><b>6,916</b><span>all students · MaskMLP pretraining only (no labels needed)</span></div>
+          <div class="f" style="background:color-mix(in srgb,var(--navy) 22%,var(--surface));margin-right:8%"><b>946</b><span>have the spring outcome, so a label</span></div>
+          <div class="f" style="background:color-mix(in srgb,var(--navy) 36%,var(--surface));margin-right:15%"><b>936</b><span>all 8 reading tests · paper's rule, neural models</span></div>
+          <div class="f" style="background:color-mix(in srgb,var(--navy) 52%,var(--surface));margin-right:22%"><b>706</b><span>all 16 features · traditional models</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>How the label is made</h3>
+        <dl class="kv">
+          <dt>Gain</dt><dd>spring raw score − fall raw score (Woodcock test)</dd>
+          <dt>Bar</dt><dd>average gain of the <b>control group</b> (no intervention): <span class="mono">26.32</span> Word ID, <span class="mono">10.75</span> Word Attack</dd>
+          <dt>Label</dt><dd><b>high growth</b> if the student's gain is above the bar, otherwise low growth</dd>
+          <dt>Balance</dt><dd>Word ID <span class="mono">54%</span> high (383 of 706) · Word Attack <span class="mono">59%</span> high (416 of 706)</dd>
+          <dt>Testing</dt><dd>5-fold GroupKFold by school (main) and by student; tuning uses an inner 4-fold split of the training schools only</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="picker"><label for="ds-sel">Select a view</label><select id="ds-sel"><option value="features">16 features</option><option value="corr">Covariance matrix</option><option value="tsne">t-SNE map of the students</option><option value="vif">Multicollinearity (VIF)</option></select></div>
+    <div id="ds-body"></div>
+  </section>
+
+  <!-- PAPER -->
+  <section class="view" id="v-paper" hidden>
+    <div>
+      <h2 class="vh">Models</h2>
+    </div>
+    <div class="mv"><div class="rail" id="paper-rail"></div><div class="detail" id="paper-detail"></div></div>
+  </section>
+
+  <!-- EXTENDED -->
+  <section class="view" id="v-extended" hidden>
+    <div>
+      <h2 class="vh">Extended models</h2>
+      <p class="lead">Work beyond the paper: new models, tuning, ablations and stress tests, each on the same evaluation setup.</p>
+    </div>
+    <div class="mv"><div class="rail" id="ext-rail"></div><div class="detail" id="ext-detail"></div></div>
+  </section>
+</div></main>
+
+<!-- library of interactive widgets, moved into views on demand -->
+<div id="lib">
+  <div id="w-pred" class="pred">
+    <div style="display:grid;gap:14px;align-content:start;min-width:0">
+      <div id="inputs" style="display:grid;gap:12px"></div>
+      <div class="card" id="scr-real-card" hidden><h4>Real student: what actually happened</h4><div id="scr-real"></div></div>
+      <div id="scr-whatif" hidden></div>
+      <div class="card"><h4>Recommended teacher action plan</h4><p id="scr-act" style="margin:0;font-size:14px;padding:10px 12px;border-radius:10px;border:1px solid var(--line)"></p></div>
+    </div>
+    <aside class="results" aria-live="polite">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><div class="seg" id="presets"><button data-p="typ" class="on">Typical start</button><button data-p="low">Weak start</button><button data-p="high">Strong start</button><button data-p="real">Real student</button></div><button id="scr-auto" class="mxb" style="padding:5px 14px;font-size:14px">Auto-play</button></div>
+      <div class="card">
+        <div class="card-top"><div><span class="lbl">Two Woodcock targets</span><h4>Projected reading growth</h4></div><span class="pill" id="scr-status"></span></div>
+        <div style="display:grid;gap:6px"><span class="lbl">Model engine · <b id="scr-engname" style="color:var(--ink);letter-spacing:0;text-transform:none"></b></span>
+          <div class="seg" id="scr-eng"><button data-v="xgb">Tuned XGBoost</button><button data-v="rf">Random Forest</button><button data-v="lr">Logistic Reg.</button><button data-v="linr">Linear Reg.</button><button data-v="dt">Decision Tree</button><button data-v="mlp">3-layer MLP</button></div></div>
+        <div class="rings"><div id="ring-RMwidRS"></div><div id="ring-RMwdaRS"></div></div>
+        <p id="scr-sum" style="margin:0;font-size:14px;background:var(--bg);border-radius:8px;padding:10px 12px"></p>
+      </div>
+      <div class="card"><h4>Why is the model making this decision?</h4><p id="scr-why-sum" style="margin:0 0 8px;font-size:14px;padding:10px 12px;border-radius:10px;background:var(--bg)"></p><div id="scr-why"></div><p class="note" id="scr-why-note" style="margin:0"></p></div>
+    </aside>
+  </div>
+
+  <div id="w-dt" class="dtx">
+    <div class="controls">
+      <div class="ctl"><span class="lbl">Target</span><div class="seg" id="dt-target"><button data-v="RMwidRS" class="on">Word ID</button><button data-v="RMwdaRS">Word Attack</button></div></div>
+      <div class="ctl"><span class="lbl">Leaf size</span><div class="seg" id="dt-leaf"><button data-v="1" class="on">No limit (min 1)</button><button data-v="20">Min 20 per leaf</button></div></div>
+      <div class="ctl wide"><label class="lbl" for="dt-depth">max_depth <b id="dt-depth-v" class="mono" style="font-size:16px;color:var(--ink);margin-left:6px"></b></label>
+        <input type="range" id="dt-depth" min="1" max="21" step="1" value="3">
+        <div class="hint2"><span>1</span><span>10</span><span>20</span><span>unlimited</span></div></div>
+    </div>
+    <div class="health"><div class="status" id="dt-status"></div><div class="tiles sm" id="dt-tiles"></div></div>
+    <div class="panel" style="padding:12px 14px">
+      <div class="panel-h"><h3 style="font-size:17px">Train vs test accuracy by depth</h3>
+        <span class="legend"><span><i style="background:var(--navy);height:4px"></i>Train (seen schools)</span><span><i style="background:var(--gold);height:4px"></i>Test (unseen schools)</span><span><i style="background:var(--lowbg)"></i>Gap &gt; 0.10</span></span></div>
+      <div class="scroll"><svg id="dt-chart" class="lc" viewBox="0 0 760 260" style="min-width:520px" role="img" aria-label="Accuracy by depth"></svg></div>
+    </div>
+    <div class="panel" style="padding:12px 14px">
+      <div class="panel-h"><h3 style="font-size:17px">The tree <small id="dt-tree-cap"></small></h3>
+        <label class="lv" for="dt-levels">Show levels <b id="dt-levels-v" class="mono"></b><input type="range" id="dt-levels" min="1" max="6" step="1" value="4"></label></div>
+      <div class="tree-scroll"><svg id="dt-tree" role="img" aria-label="Decision tree diagram"></svg></div>
+      <p class="note">Trained on all 706 students. Blue = high growth, orange = low growth; darker = purer node. Dashed boxes hide deeper branches.</p>
+    </div>
+    <div class="panel" style="padding:12px 14px"><h3 style="font-size:17px">Feature importance</h3><div class="bc" id="dt-imp"></div></div>
+  </div>
+
+  <div id="w-tsne" class="side">
+    <div class="panel">
+      <div class="controls">
+        <div class="ctl"><span class="lbl">Color by</span><div class="seg" id="ts-by"><button data-v="RMwidRS" class="on">Word ID growth</button><button data-v="RMwdaRS">Word Attack growth</button><button data-v="Tx">Intervention (Tx)</button></div></div>
+        <div class="ctl"><span class="lbl">Perplexity</span><div class="seg" id="ts-p"><button data-v="5">5</button><button data-v="30" class="on">30</button><button data-v="50">50</button></div></div>
+      </div>
+      <div class="panel-h"><h3 id="ts-title"></h3><span class="legend" id="ts-legend"></span></div>
+      <svg id="ts-plot" viewBox="0 0 600 420" role="img" aria-label="t-SNE scatter plot"></svg>
+    </div>
+    <div class="panel">
+      <h3>Do neighbors share the label?</h3>
+      <p class="note">Share of each student's 10 nearest neighbors (16-feature space) with the same label.</p>
+      <div id="ts-agree" style="display:grid;gap:10px"></div>
+      <div class="status" id="ts-verdict"></div>
+    </div>
+  </div>
+
+  <div id="w-cov" class="side">
+    <div class="panel">
+      <div class="controls">
+        <div class="ctl"><span class="lbl">Show</span><div class="seg" id="cv-mode"><button data-v="corr" class="on">Correlation (scaled)</button><button data-v="cov">Covariance (raw units)</button></div></div>
+        <div class="ctl"><span class="lbl">Values</span><div class="seg" id="cv-num"><button data-v="1" class="on">On</button><button data-v="0">Off</button></div></div>
+      </div>
+      <div class="panel-h"><h3 id="cv-title"></h3><span class="legend" id="cv-legend"></span></div>
+      <div class="scroll"><svg id="cv-plot" role="img" aria-label="Feature matrix heatmap"></svg></div>
+    </div>
+    <div class="panel">
+      <h3>Selected pair</h3>
+      <div id="cv-pick" style="font-size:14px" class="note">Hover or tap a cell.</div>
+      <h3>Strongest pairs</h3>
+      <div id="cv-top" class="bc"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
