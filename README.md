@@ -83,7 +83,7 @@ For student *i* with fall feature vector $x_i \in \mathbb{R}^{16}$ (some entries
 
 $$y_i = \mathbb{1}\left[\,\text{gain}_i > \overline{\text{gain}}_{\text{control}}\,\right], \qquad \text{gain}_i = \text{spring score}_i - \text{fall score}_i,$$
 
-where $\overline{\text{gain}}_{\text{control}}$ is the mean gain of the control group (`Tx == 0`) over all 946 labelled students. We verified this rule against the released labels in `anupama_data_collinearity.ipynb`. About 55 % of students are labelled 1, so a model that always predicts 1 gets about 0.55 accuracy.
+where $\overline{\text{gain}}_{\text{control}}$ is the mean gain of the control group (`Tx == 0`) over all 946 labelled students (about 26.3 points for Word ID and 10.8 for Word Attack). We rebuilt all 946 labels from the raw scores and all match the released labels (`anupama_data_collinearity.ipynb`). Among the 706 complete students, 54 % (Word ID) and 59 % (Word Attack) are labelled 1, so always predicting 1 already gives 0.54–0.59 accuracy.
 
 The targets measure **growth**, not reading level, which is harder to predict: a student who starts low may grow a lot or little.
 
@@ -145,7 +145,7 @@ Significance between MaskMLP and the MLPs uses a paired t-test over folds, as in
 | Schools / teachers | 44 / 172 |
 | Students with a Woodcock label | 946 (almost all Tier 2, at-risk) |
 | Labelled students with no missing reading assessment (paper's rule) | 936 per target |
-| Labelled students with all 16 features | 706 |
+| Labelled students with all 16 features | 706 (from 42 schools) |
 
 ### Features (paper Table 3)
 
@@ -192,15 +192,17 @@ The paper's rule (exclude students with missing reading assessments) leaves 936 
 
 ### Hyperparameters
 
+Unless stated otherwise, every setting is chosen **inside** each outer training fold by an inner 4-fold `GroupKFold` on school, scored by ROC AUC, so the outer test schools are never used for selection.
+
 | Model | Search space | How chosen |
 |---|---|---|
-| Logistic Regression | `C = 1` (default); tuned check over `C ∈ {0.001 … 100}` | Tuned C chosen inside training folds; gave no gain over C = 1 |
-| Lasso LR | `C ∈ {0.01, 0.03, 0.1, 0.3, 1}`, liblinear | Inner CV on training folds |
-| Ridge LR | `C ∈ {0.001, 0.01, 0.1, 1, 10}` | Inner CV on training folds |
-| Decision Tree / Regressor | `max_depth` grid, `min_samples_leaf = 20` | Inner CV on training folds |
-| SVM | 24 settings: linear with 6 values of C; RBF with 6 C × 3 γ | Inner CV on training folds; other grid sizes compared in `anupama_svm_tuning_check.ipynb` |
-| Random Forest | `n_estimators ∈ {200, 400}`, `max_depth ∈ {None, 10}`, `min_samples_leaf ∈ {1, 2, 5}`, `class_weight = balanced` | Mean PR-AUC across the 5 outer folds (see Section 8) |
-| XGBoost | `n_estimators ∈ {200, 400}`, `max_depth ∈ {2, 3}`, `learning_rate ∈ {0.03, 0.05}`, subsample 0.8, colsample 0.8 | Mean PR-AUC across the 5 outer folds (see Section 8) |
+| Logistic Regression | L2, `C = 1` (default); tuned check over 11 values of `C` in [0.001, 100] | Inner grouped CV; tuned C gave 0.639 / 0.613 accuracy vs 0.640 / 0.611 with C = 1 |
+| Lasso LR | `C ∈ {0.01, 0.03, 0.1, 0.3, 1}`, liblinear | Inner grouped CV |
+| Ridge LR | `C ∈ {0.001, 0.01, 0.1, 1, 10}` | Inner grouped CV |
+| Decision Tree / Regressor | `max_depth ∈ {2, …, 8}`, `min_samples_leaf = 20` | Inner grouped CV |
+| SVM | 24 settings: linear with `C ∈ {0.01, …, 3}` (6 values); RBF with `C ∈ {0.1, …, 30}` (6) × `γ ∈ {scale, 0.01, 0.03}`; Platt-scaled probabilities | Inner grouped CV; RBF chosen in 9 of 10 school-split folds; other grid sizes in `anupama_svm_tuning_check.ipynb` |
+| Random Forest | Main: 300 trees, `class_weight = balanced`. Tuning grid (12 settings): `n_estimators ∈ {200, 400}`, `max_depth ∈ {None, 10}`, `min_samples_leaf ∈ {1, 2, 5}` | Main: fixed. Grid: mean PR-AUC across the 5 outer folds (optimistic, see Section 8) |
+| XGBoost | Main: 300 trees, depth 3, learning rate 0.05, subsample 0.8, colsample 0.8. Tuning grid: `n_estimators ∈ {200, 400}`, `max_depth ∈ {2, 3}`, `learning_rate ∈ {0.03, 0.05}` | Main: fixed. Grid: mean PR-AUC across the 5 outer folds (optimistic, see Section 8) |
 | kNN | `k ∈ [3, 101]` | Grouped validation split inside each training fold |
 | MLP / MaskMLP | 3 × 64, Adam 1e-3, batch 64, 100 epochs, patience 15, 25 % masking | Fixed to the paper's architecture; early stopping on a grouped validation split |
 
@@ -214,10 +216,10 @@ School-grouped 5-fold CV, mean over folds. Neural models: mean over 3 seeds × 5
 
 | Model | Word ID Acc. | Word ID PR-AUC | Word Attack Acc. | Word Attack PR-AUC |
 |---|---:|---:|---:|---:|
-| Logistic Regression | 0.640 | 0.684 | 0.611 | 0.694 |
-| Lasso (L1) Logistic Regression | 0.640 | 0.692 | 0.606 | 0.687 |
+| Logistic Regression | 0.640 | 0.683 | 0.611 | 0.694 |
+| Lasso (L1) Logistic Regression | 0.640 | 0.692 | 0.606 | 0.686 |
 | Ridge (L2) Logistic Regression | 0.637 | 0.683 | 0.613 | 0.693 |
-| Linear Regression (gain → label) | 0.644 | 0.687 | 0.604 | 0.703 |
+| Linear Regression (gain → label) | 0.644 | 0.686 | 0.604 | 0.703 |
 | Decision Tree | 0.636 | 0.649 | 0.558 | 0.624 |
 | Decision Tree Regressor (gain → label) | 0.646 | 0.641 | 0.585 | 0.619 |
 | SVM | 0.637 | 0.697 | 0.585 | 0.658 |
@@ -283,7 +285,7 @@ Full table (both splits, both subsets, PR-AUC, ranks): `results/neural_network/r
 
 **Multicollinearity.** Every feature has VIF below 3.5 (highest `SAtoS` = 3.41), so linear coefficients can be read safely (`results/vif.csv`, `results/correlation_matrix.png`).
 
-**Decision-tree overfitting.** Training accuracy rises from 0.67 to 1.00 as depth grows from 2 to 20, while test accuracy falls from 0.65 to 0.57; depth 2–3 is best (`results/decision_tree_overfitting/`).
+**Decision-tree overfitting.** With no leaf limit, training accuracy reaches 1.00 while test accuracy falls to 0.565 (Word ID) and 0.523 (Word Attack). With at least 20 students per leaf, test accuracy peaks at depth 2–3 (0.650 and 0.579), and the train–test gap exceeds 0.10 from depth 6 for Word ID and depth 4 for Word Attack (`results/decision_tree_overfitting/`).
 
 **SVM tuning check.** Nine grid and random-search variants (2 to 150 settings) give Word Attack accuracy between 0.53 and 0.59; larger searches do not help and the biggest ones do worse, a sign of selection noise with small folds (`results/svm_tuning/`).
 
@@ -333,7 +335,6 @@ The paper's own MaskMLP margin over the best plain MLP is small on all students 
 
 - **Model complexity does not pay off here.** Thirteen models from Naive Bayes to MaskMLP land in a narrow band. The t-SNE neighbour analysis shows why: the fall features carry limited information about spring growth.
 - **Reading assessments carry almost all the signal.** Dropping them costs far more than dropping student or classroom features, and the fall score on the same skill is the single most useful feature.
-- **Word Attack is harder than Word ID** for every model, plausibly because nonsense-word decoding growth depends more on instruction during the year.
 - **Mid-year scores would help a lot.** Adding winter fluency scores raises Logistic Regression ROC AUC by about 0.11–0.13 on the Woodcock targets (`data/processed/README.md`), which suggests a two-stage screening approach (fall, then winter) is more useful in practice than a single fall prediction.
 - **The paper's metric naming matters.** What the paper calls "AUC" is balanced accuracy; comparing our PR-AUC with it would have suggested a large false gap.
 - **Use as decision support only.** At about 0.60–0.65 accuracy these models should help teachers prioritise, not replace professional judgement or formal assessment.
@@ -469,7 +470,7 @@ cmpe257-early-reading-prediction/
 
 | Team member | Responsibility |
 |---|---|
-| Anupama Singh | Baseline models (Logistic Regression, Linear Regression, Decision Tree, Decision Tree Regressor); extensions (tuned, Lasso and Ridge Logistic Regression, SVM and SVM tuning check); combined dataset build (`src/build_dataset.py`); multicollinearity check, decision-tree overfitting analysis, baseline evaluation and t-SNE |
+| Anupama Singh | Baseline models (Logistic Regression, Linear Regression, Decision Tree, Decision Tree Regressor); extensions (tuned, Lasso and Ridge Logistic Regression, SVM and SVM tuning check); combined dataset build (`src/build_dataset.py`); multicollinearity check, decision-tree overfitting analysis, baseline evaluation and t-SNE; interactive demo (`reports/Demo.html`) |
 | Megha Gangal | Paper-aligned preprocessing (706-student dataset); Random Forest, XGBoost and Gaussian Naive Bayes; hyperparameter tuning, feature-group ablation and feature-importance analysis |
 | Supriya Kavitha Venkatesan | MLP (Zeros, Mean, Indicator) and MaskMLP reimplementation with pretraining on all 6,916 students; Table 1 reproduction on the paper's 936 students; progress, t-SNE, feature-importance and loss-ablation analyses; checks of the AUC metric, pretraining scope, evaluation rows, embedding collapse and checkpoint selection; kNN and robustness extensions |
 
