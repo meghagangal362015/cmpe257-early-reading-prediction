@@ -1,362 +1,299 @@
 # CMPE 257-01: Early Prediction of Reading Performance
 
-## Project Overview
+A reproduction and extension of Shangguan et al., *Scalable Early Childhood Reading Performance Prediction* (NeurIPS 2024 Datasets & Benchmarks Track), on the released Enhanced Core Reading Instruction (ECRI) dataset.
 
-This machine learning project focuses on predicting future reading performance in young learners. The goal is to identify students who may experience reading difficulties early enough so that teachers and reading specialists can provide additional support.
-
-The model uses students’ previous assessment results, demographic information, learning environment details, and intervention data. The system serves as a decision-support tool and does not replace professional judgment or formal assessments.
-
-## Dataset
-
-We use the Enhanced Core Reading Instruction (ECRI) dataset.
-
-The dataset includes information from:
-
-- 6,916 students
-- 44 schools
-- 172 teachers
-- Student assessment scores
-- Demographic information
-- Special education status
-- Intervention information
-- Classroom and school-level characteristics
-
-Dataset:  
-https://github.com/ecri-data/ECRI-Dataset/tree/main/ECRI
-
-Research paper:  
-https://papers.neurips.cc/paper_files/paper/2024/hash/862170d83a17b7c2ef3c5a58e7f1992d-Abstract-Datasets_and_Benchmarks_Track.html
-
-## Project Goals
-
-- Predict future reading performance.
-- Identify students who may need additional support.
-- Handle missing student information.
-- Prevent data leakage by using only information available before prediction.
-- Compare traditional machine-learning and neural-network models.
-- Analyze which features are most important for prediction.
-- Evaluate model performance across different schools.
-
-## Data Preprocessing
-
-The supervised experiments in this section use the 706 labelled students with all 16 features observed, so no missing values remain. This is stricter than the paper, which excludes only students with missing reading assessments (936 per target, some still missing classroom-level features). The neural-network section below uses the paper's rows.
-
-The 16 paper features include:
-
-- Eight initial reading assessment features
-- Gender
-- Intervention group
-- Age
-- Number of at-risk students in the class
-- Teacher and classroom assessment features
-
-Students are grouped by school. The models use five-fold cross-validation grouped by school to prevent data leakage. This ensures that students from the same school do not appear in both the training and validation groups.
-
-## Models
-
-The paper-aligned experiments compare:
-
-- Baseline models: Logistic Regression, Linear Regression, Decision Tree and Decision Tree Regressor
-- Random Forest
-- XGBoost
-- Multi-Layer Perceptron (MLP)
-- MaskMLP (reimplementation of the paper's self-supervised pretraining)
-
-Additional extension experiments include:
-
-- Gaussian Naive Bayes
-- Random Forest hyperparameter tuning
-- XGBoost hyperparameter tuning
-- Feature-group ablation
-- Feature-importance analysis
-- k-nearest neighbours (raw features and MaskMLP embeddings)
-- Lasso (L1) and Ridge (L2) Logistic Regression, and SVM
-- Multicollinearity check and t-SNE visualisation of the data
-
-The Random Forest and XGBoost paper-aligned experiments use five-fold cross-validation grouped by school. Gaussian Naive Bayes was added as an extension model using the same evaluation setup.
-
-## Evaluation
-
-The project predicts two binary reading-progress targets:
-
-- Word Identification
-- Word Attack
-
-The main evaluation metrics are:
-
-- Accuracy
-- Area under the Precision–Recall curve (PR-AUC)
-- Standard deviation across the five folds
-- Feature-importance analysis
-
-The paper's tables label a metric "AUC"; its values equal balanced accuracy, so the neural-network section uses balanced accuracy when comparing with the paper (see `reports/Supriya_Neural_Network_REPORT.md`, Section 3.1).
-
-The paper-aligned experiments do not use a fixed 70/15/15 train-validation-test split. Unlabeled students may be used for MaskMLP pretraining, while supervised models use labeled students only.
-
-## Baseline Models
-
-The baseline models use the same 706 students, 16 features and five-fold cross-validation grouped by school as the models above. Each model's settings (for example tree depth or regularisation strength) are chosen inside the training folds only.
-
-- **Classifiers** predict the high/low growth label directly.
-- **Regressors** (Linear Regression, Decision Tree Regressor) predict the reading score gain, which is then turned into a label by comparing it with the control group's average gain.
-
-School-grouped split, mean over 5 folds:
-
-| Model | Word ID Accuracy | Word ID PR-AUC | Word Attack Accuracy | Word Attack PR-AUC |
-|---|---:|---:|---:|---:|
-| Logistic Regression | 0.640 | 0.683 | 0.611 | 0.694 |
-| Linear Regression | 0.644 | 0.686 | 0.604 | 0.703 |
-| Decision Tree | 0.636 | 0.649 | 0.558 | 0.624 |
-| Decision Tree Regressor | 0.646 | 0.641 | 0.585 | 0.619 |
-| Lasso (L1) Logistic Regression | 0.640 | 0.692 | 0.606 | 0.686 |
-| Ridge (L2) Logistic Regression | 0.637 | 0.683 | 0.613 | 0.693 |
-| SVM | 0.639 | 0.685 | 0.581 | 0.661 |
-
-What we found:
-
-- **Simple linear models do as well as anything else.** Logistic and Linear Regression score about the same as Random Forest and XGBoost; Lasso, Ridge and SVM do not improve on them.
-- **Decision trees are the weakest**, especially for Word Attack.
-- **No multicollinearity problem:** every feature has a VIF below 3.5, so the coefficients can be read safely.
-- **The data itself sets the limit.** In a t-SNE picture, high- and low-growth students are mixed together: only 55% of a student's 10 most similar students share their label, against 50% by chance. This explains why every model stays around ROC AUC 0.67.
-
-Notebooks (`notebooks/anupama_*.ipynb`):
-
-| Notebook | What it does |
+| | |
 |---|---|
-| `anupama_data_collinearity` | Data check, correlation matrix and VIF |
-| `anupama_logistic_regression_cv`, `anupama_linear_regression_cv` | Linear baselines |
-| `anupama_decision_tree_cv`, `anupama_decision_tree_regressor_cv` | Tree baselines |
-| `anupama_lasso_logistic_regression_cv`, `anupama_ridge_logistic_regression_cv`, `anupama_svm_cv` | Extension models |
-| `anupama_baseline_evaluation` | Compares all baselines: accuracy, precision, recall, ROC AUC, PR-AUC, error metrics, ROC and precision-recall curves |
-| `anupama_tsne` | t-SNE picture of the data |
+| Paper | [NeurIPS 2024 D&B](https://papers.neurips.cc/paper_files/paper/2024/hash/862170d83a17b7c2ef3c5a58e7f1992d-Abstract-Datasets_and_Benchmarks_Track.html) |
+| Dataset | [ecri-data/ECRI-Dataset](https://github.com/ecri-data/ECRI-Dataset/tree/main/ECRI) (CC BY-NC-SA 4.0) |
+| Final presentation | [`257-01 Final Presentation.pdf`](257-01%20Final%20Presentation.pdf) |
+| Project proposal | [`CMPE-257-01_Project-Proposal.pdf`](CMPE-257-01_Project-Proposal.pdf) |
+| Neural-network report | [`reports/Supriya_Neural_Network_REPORT.md`](reports/Supriya_Neural_Network_REPORT.md) |
+| Interactive demo | [`reports/Demo.html`](reports/Demo.html) (open in a browser) |
 
-Main results: `results/baseline_models_cv_summary.csv`, `results/baseline_roc_curves.png`, `results/baseline_precision_recall_curves.png`.
+## Contents
 
-## Paper-Aligned Results
+1. [Summary of findings](#1-summary-of-findings)
+2. [Repository status](#2-repository-status)
+3. [The paper: problem, motivation and contributions](#3-the-paper-problem-motivation-and-contributions)
+4. [Technical background](#4-technical-background)
+5. [Data and preprocessing](#5-data-and-preprocessing)
+6. [Experimental setup](#6-experimental-setup)
+7. [Results](#7-results)
+8. [Critical analysis and discussion](#8-critical-analysis-and-discussion)
+9. [Reproducing the results](#9-reproducing-the-results)
+10. [Repository structure](#10-repository-structure)
+11. [Team and contributions](#11-team-and-contributions)
+12. [Citation and license](#12-citation-and-license)
 
-| Target | Model | Mean Accuracy | Accuracy SD | Mean PR-AUC | PR-AUC SD |
-|---|---|---:|---:|---:|---:|
-| Word Identification | Random Forest | 0.6375 | 0.0614 | 0.6920 | 0.0929 |
-| Word Identification | XGBoost | 0.6177 | 0.0385 | 0.6835 | 0.1030 |
-| Word Attack | Random Forest | 0.5863 | 0.0551 | 0.6686 | 0.0992 |
-| Word Attack | XGBoost | 0.6146 | 0.0699 | 0.6786 | 0.1024 |
+---
 
-Random Forest performed slightly better for Word Identification, while XGBoost performed slightly better for Word Attack.
+## 1. Summary of findings
 
-Feature-importance results are available in:
+- **The paper's traditional baselines reproduce.** Our Logistic Regression and XGBoost are within about 0.02 accuracy of the paper's Table 1 on the same rows and folds.
+- **The paper's neural-network advantage does not reproduce under our implementation.** Our MLPs and MaskMLP are about 0.08 accuracy below the paper, and MaskMLP is not better than a plain MLP (ranked 5th–6th of 6 models in all 8 Table 1 settings, against 1st–2nd in the paper).
+- **Checkpoint selection is the most likely reason.** Choosing each neural model's epoch on the test fold, a diagnostic that uses test labels, closes most of the gap (from −0.080 to −0.025). The paper does not describe a validation set.
+- **Simple linear models are as good as anything.** On every setting we ran, Logistic or Linear Regression is within noise of Random Forest, XGBoost, SVM and the neural networks (accuracy about 0.60–0.65, ROC AUC about 0.61–0.68).
+- **The data sets the ceiling.** In a t-SNE projection, high- and low-growth students are mixed: only 55 % of a student's 10 nearest neighbours share their label, against 50 % by chance.
+- **The paper's "AUC" is balanced accuracy.** Every AUC value in the paper's tables equals (sensitivity + specificity) / 2, which we reproduce exactly.
+- **MaskMLP's cosine pretraining collapses.** In all 22 cosine runs the encoder maps every student to almost the same embedding. Collapse-resistant losses avoid this but do not improve accuracy.
+- **The start-of-year score on the same skill is the most important feature**, as in the paper.
 
-`results/random_forest_feature_importance.csv`
+## 2. Repository status
 
-## Extended Model Analysis
+The `main` branch is the **feature-complete version presented at the final presentation on 2026-11-20**. All models, experiments and results shown in the presentation were committed on or before that date.
 
-Random Forest and XGBoost were further evaluated through hyperparameter tuning and feature-group ablation.
+Changes after the presentation are limited to what the course allows: bug fixes, documentation and README improvements, minor cleanup, and reproducibility fixes. No new models, model changes or new experiments have been added since. The Git history can be used to verify this.
 
-The tuning experiments used the same five-fold cross-validation grouped by school. The tested parameters included:
+## 3. The paper: problem, motivation and contributions
 
-- Random Forest number of estimators
-- Random Forest maximum depth
-- Random Forest minimum samples per leaf
-- XGBoost number of estimators
-- XGBoost maximum depth
-- XGBoost learning rate
+### Research problem
 
-A feature-group ablation study was performed by removing:
+Given information available at the **start of the school year** (fall reading scores, student characteristics and classroom information), predict whether a young, at-risk reader will make **above-average reading growth** by spring. Two binary targets are predicted, one for each Woodcock Reading Mastery subtest:
 
-- Reading assessment features
-- Student features
-- Classroom features
+- **Word Identification** (`RMwidRS_target`): reading real words.
+- **Word Attack** (`RMwdaRS_target`): decoding nonsense words (phonics).
 
-The full-feature model was used as the baseline. A negative PR-AUC change means that removing the feature group reduced performance.
+### Motivation
 
-Detailed results are available in:
+Reading difficulties identified in kindergarten and first grade are far easier to address than those found later. Schools already collect screening scores, but deciding which students need extra intervention is usually done by hand. A model that flags students likely to fall behind could help teachers target support early. Two practical problems make this hard: real school records are **incomplete** (students miss test days, classroom data are patchy), and **labelled outcomes are scarce** because spring outcome tests are given to few students.
 
-- `results/random_forest_tuning_results.csv`
-- `results/xgboost_tuning_results.csv`
-- `results/tuned_model_comparison.csv`
-- `results/feature_group_ablation_results.csv`
+### Contributions of the paper
 
-## Extension: Naive Bayes Comparison
+1. **The ECRI dataset**: a public, de-identified dataset from a randomised controlled trial of a first-grade reading intervention, with 6,916 students, 44 schools and 172 teachers, and assessments at fall, winter and spring.
+2. **A benchmark** of traditional and deep tabular models (Logistic Regression, XGBoost, MLPs with three missing-value strategies, and other tabular deep-learning methods) under school- and student-grouped cross-validation.
+3. **MaskMLP**: a self-supervised pretraining method. An MLP encoder is pretrained without labels on all students by making its embedding of a student robust to randomly masked features, then fine-tuned on the labelled students. The paper reports that MaskMLP is the best model in most settings.
+4. **Analyses**: feature importance, accuracy by amount of progress, t-SNE of embeddings, a pretraining-loss ablation, and a subgroup bias analysis.
 
-Gaussian Naive Bayes was tested as an additional model beyond the paper-aligned experiments. It used the same 706 students, 16 features, and five-fold cross-validation grouped by school.
+### Relevant prior work
 
-| Target | Mean Accuracy | Accuracy SD | Mean PR-AUC | PR-AUC SD |
-|---|---:|---:|---:|---:|
-| Word Identification | 0.6274 | 0.0400 | 0.6434 | 0.1041 |
-| Word Attack | 0.5933 | 0.0602 | 0.6660 | 0.0830 |
+- **Early-warning and screening for reading**: universal screeners such as DIBELS (Nonsense Word Fluency, Oral Reading Fluency, both ECRI features) are the standard tools for flagging at-risk readers, usually with fixed cut scores rather than learned models.
+- **Machine learning on tabular data**: gradient-boosted trees (XGBoost) and Logistic Regression remain strong baselines on small tabular datasets, where deep models often do not win.
+- **Deep and self-supervised tabular learning**: TabNet (attention over features), VIME and SCARF (self-supervised pretraining by masking or corrupting features) and GRAPE (graph-based learning with missing values) are the methods MaskMLP is positioned against. MaskMLP is closest to VIME and SCARF: it uses masking as the augmentation and a cosine similarity objective.
 
-Naive Bayes worked successfully and completed all five cross-validation folds. However, it did not improve the overall model performance.
+### Our scope
 
-For Word Identification, Naive Bayes performed lower than Random Forest and XGBoost. For Word Attack, its performance was close to Random Forest but lower than XGBoost.
+We reproduce the paper's **Table 1** (traditional models, three MLPs and MaskMLP, school- and student-grouped, all students and the intervention group), its **feature importance** (Fig. 4, Table 5), **progress breakdown** (Fig. 2), **t-SNE** (Fig. 3) and **loss ablation** (Table 4). We also add baselines the paper does not report (Linear Regression, Decision Trees, Lasso/Ridge Logistic Regression, SVM, Random Forest, Naive Bayes, kNN) and two extensions: robustness to missing data and scarce labels, and an embedding-collapse investigation. Subgroup bias analysis (Table 2) and the TabNet / GRAPE / VIME / SCARF baselines are out of scope.
 
-This may be because Naive Bayes assumes that the features are independent. In this dataset, many reading assessment features are related to one another. Therefore, the tree-based models were better suited to learning the relationships among the features.
+## 4. Technical background
 
-Naive Bayes results are available in:
+### Problem formulation
 
-- `results/naive_bayes_cv_results.csv`
-- `results/naive_bayes_summary.csv`
-- `results/model_comparison_with_naive_bayes.csv`
+For student *i* with fall feature vector $x_i \in \mathbb{R}^{16}$ (some entries possibly missing), the label is
 
-## Overall Findings
+$$y_i = \mathbb{1}\left[\,\text{gain}_i > \overline{\text{gain}}_{\text{control}}\,\right], \qquad \text{gain}_i = \text{spring score}_i - \text{fall score}_i,$$
 
-- Random Forest performed best for Word Identification.
-- XGBoost performed best for Word Attack.
-- Naive Bayes worked successfully but did not improve the results.
-- Simple baselines (Logistic and Linear Regression) performed about as well as the more complex models.
-- The neural networks (MLPs and MaskMLP) did not outperform the traditional models on the same folds, and MaskMLP's reported advantage over the plain MLPs was not reproduced.
-- Tree-based models were better suited to the relationships among the reading features.
-- Model performance varied across school-based folds.
-- The models should support educators and should not replace teacher or specialist judgment.
+where $\overline{\text{gain}}_{\text{control}}$ is the mean gain of the control group (`Tx == 0`) over all 946 labelled students. We verified this rule against the released labels in `anupama_data_collinearity.ipynb`. About 55 % of students are labelled 1, so a model that always predicts 1 gets about 0.55 accuracy.
 
-## Neural Network Models: MLP and MaskMLP
+The targets measure **growth**, not reading level, which is harder to predict: a student who starts low may grow a lot or little.
 
-This part reproduces the neural-network experiments of Shangguan et al., *Scalable Early Childhood Reading Performance Prediction* (NeurIPS 2024 Datasets & Benchmarks): a three-layer MLP with three missing-value strategies and the self-supervised MaskMLP. It visualises their performance and compares them with traditional machine-learning models. The full results, methodological checks and conclusions are in `reports/Supriya_Neural_Network_REPORT.md`.
+### Models
 
-It follows the paper's evaluation rows: students with missing reading assessments are excluded, which leaves 936 labelled students per target. Unlike the 706-student setup above, these rows can still contain missing classroom-level features, which the MLP baselines and MaskMLP are designed to handle. It evaluates both school-grouped and student-grouped five-fold cross-validation, and pretrains MaskMLP without labels on all 6,916 students. The 946- and 706-student settings are run as sensitivity checks. The reasons are under Design Decisions below.
+| Model | Idea | Loss / objective | Key assumption |
+|---|---|---|---|
+| Logistic Regression | Linear decision boundary on standardised features | Binary cross-entropy $-[y\log p + (1-y)\log(1-p)]$, $p=\sigma(w^\top x+b)$, plus $\tfrac{1}{2C}\lVert w\rVert_2^2$ | Log-odds linear in the features |
+| Lasso / Ridge Logistic Regression | Logistic Regression with a tuned penalty | BCE $+\ \tfrac{1}{C}\lVert w\rVert_1$ (L1, sparse) or $\tfrac{1}{2C}\lVert w\rVert_2^2$ (L2, shrinkage) | As above |
+| Linear Regression | Predict the gain, then threshold at the control-group mean | Squared error $(\text{gain}-\hat{\text{gain}})^2$ | Gain linear in the features |
+| Decision Tree (classifier / regressor) | Recursive axis-aligned splits | Gini impurity / squared error at each split | Piecewise-constant relationship |
+| Random Forest | Average of decorrelated bootstrapped trees | Gini, averaged over trees | Variance reduction by bagging |
+| XGBoost | Additive trees fitted to gradients | $\sum_i \ell(y_i,\hat y_i) + \sum_k \big(\gamma T_k + \tfrac{\lambda}{2}\lVert w_k\rVert^2\big)$ with logistic loss | Boosting with regularised trees |
+| SVM (linear / RBF) | Maximum-margin boundary, optionally in a kernel space | Hinge loss $\max(0, 1-y f(x))$ + $\tfrac{1}{2}\lVert w\rVert^2$ | Classes separable with a margin |
+| Gaussian Naive Bayes | Bayes' rule with per-class Gaussians | Maximum likelihood | Features independent given the class |
+| kNN | Majority vote of the *k* nearest students | None (lazy) | Similar students have similar outcomes |
+| MLP (Zeros / Mean / Indicator) | 3 hidden layers × 64 units, ReLU | BCE | Missing values filled with 0, the mean, or the mean plus a missing flag per feature |
+| MaskMLP | Self-supervised pretraining, then fine-tuning | Pretraining: Eq. 1 below; fine-tuning: BCE | Masked and unmasked views of a student should embed alike |
 
-### What Is Implemented
+### MaskMLP (paper Eq. 1)
 
-| Component | Paper reference | Notes |
+Missing features are encoded as −1. For each student, a masked copy $\tilde{x}_i$ is made by setting exactly 25 % of the **observed** features to −1. The encoder $f$ is pretrained on all 6,916 students, without labels, to make the two embeddings point the same way:
+
+$$\mathcal{L}_{\text{pretrain}} = \frac{1}{N}\sum_{i=1}^{N}\Big(1 - \cos\big(f(x_i),\, f(\tilde{x}_i)\big)\Big).$$
+
+A classification head is then added and the whole network is fine-tuned with binary cross-entropy on the labelled students.
+
+**Why it can collapse.** Eq. 1 only pulls the two views of the same student together. Nothing pushes different students apart, so a constant embedding $f(x)=c$ gives zero loss. We measure this and test two fixes: the paper's **contrastive** loss (also push away a random other student) and a **SimSiam-style** loss (predictor plus stop-gradient, our extension).
+
+### Optimisation
+
+Neural models: Adam, learning rate 1e-3, batch size 64, up to 100 pretraining and 100 fine-tuning epochs, early stopping (patience 15) on a grouped 20 % validation split of the training fold. Inputs are min-max scaled so −1 stays the only negative value. Traditional models use scikit-learn / XGBoost solvers; hyperparameters are listed in [Section 6](#6-experimental-setup).
+
+### Metrics
+
+| Metric | Definition | Why |
 |---|---|---|
-| Three-layer, 64-unit MLP; Zeros / Mean / Indicator missing-value baselines | Table 1 | Missing values are encoded as −1 |
-| MaskMLP | Eq. 1 | Exactly 25 % of each student's observed features masked to −1, cosine embedding loss, then BCE fine-tuning |
-| Five-fold school- and student-grouped evaluation, all students and intervention group | Table 1, Sec. 5.1 | Paired t-tests over folds |
-| t-SNE of MLP vs MaskMLP embeddings | Fig. 3 | |
-| Leave-one-feature-out importance | Fig. 4, Table 5 | |
-| Accuracy by progress quintile | Fig. 2 | Needs `--raw-dataset` |
-| Pretraining loss ablation | Table 4 | The paper's 11 losses and combinations only |
-| Embedding-collapse diagnostics | Not in the paper | Spread recorded every epoch; warning on collapse |
-| Checkpoint-selection diagnostic | Not in the paper | `--select-on-test`; uses test labels, for diagnosis only |
+| Accuracy | Share of correct labels at threshold 0.5 | Paper's main metric |
+| Balanced accuracy | (sensitivity + specificity) / 2 | Equals the paper's reported "AUC" values; robust to the 55/45 class split |
+| PR-AUC | Area under the precision–recall curve (average precision) | The metric the paper's text names; uses probabilities |
+| ROC AUC | Area under the ROC curve | Threshold-free ranking quality |
+| Fold SD | Standard deviation over the 5 folds (or seeds × folds) | Shows how much results vary between groups of schools |
 
-Logistic Regression and XGBoost run on exactly the same folds and rows as a controlled reference. Members 1 and 2 own the traditional-model implementations, so the reference results below can differ slightly from the Random Forest, XGBoost and baseline results above, which use their own settings. Use `--models neural` to run the neural models only.
+Significance between MaskMLP and the MLPs uses a paired t-test over folds, as in the paper.
 
-### Neural Network Design Decisions
+### Assumptions we make explicit
 
-These choices are not specified in the paper, or the paper is ambiguous about them. All are configurable.
+- **Generalisation to unseen schools.** School-grouped CV assumes new schools come from the same distribution as the 44 in the data.
+- **Transductive pretraining.** Following the paper, MaskMLP pretraining sees the unlabelled inputs of test students. We also run training-only pretraining to check this does not inflate results.
+- **Missing at random.** Mean filling and random masking assume values are missing at random; in schools, absence on test days may not be.
 
-- **AUC.** The paper's text calls its AUC the area under the precision–recall curve. However, every Table 5 value equals (specificity + sensitivity) / 2. The script therefore reports three metrics:
-  - `balanced_accuracy`, the reading that matches the paper's tables
-  - `pr_auc`, from probabilities
-  - `roc_auc`, from probabilities
-- **Pretraining data.** The paper pretrains on "all data samples" without labels. This is transductive: it includes validation and test students' inputs.
-  - Default `--pretrain-scope all` follows the paper.
-  - `--pretrain-scope train` excludes each fold's validation and test students.
-- **Unfiltered pretraining pool.** With `--raw-dataset`, MaskMLP pretrains on all 6,916 students, rebuilt from the start-of-year rows of `ECRIRawData.csv`. `ECRIDataSet.csv` has 6,803 of them.
-  - Before use, the rebuilt features and school IDs are checked cell by cell against `ECRIDataSet.csv` (`verify_unfiltered()`).
-  - The outcome labels are also rebuilt from the raw scores and compared with the released labels (`verify_labels()`). This check is only reported and never changes the training data.
-  - Both results are saved to `raw_verification.json`.
-  - If the check fails, the script falls back to `ECRIDataSet.csv`, or stops if `--pretrain-source raw` was given.
-- **Evaluation rows.** The paper excludes students with missing reading assessments from fine-tuning and evaluation.
-  - Default `--eval-rows assessments` applies that rule: 936 labelled students per target, 230 of whom still miss a classroom-level feature. That is why the paper's Zeros, Mean and Indicator MLPs differ.
-  - `--eval-rows all` uses every labelled student (946).
-  - `--eval-rows complete` keeps only students with all 16 features (706), the same students as the experiments above.
-- **Masking.** Default `--mask-mode exact` masks exactly 25 % of each student's observed features (4 of 16 when all are observed); missing values are never chosen. `--mask-mode bernoulli` masks each observed feature independently with probability 0.25.
-- **Training details.**
-  - Inputs are min-max scaled, so −1 stays the only negative value.
-  - A grouped 20 % validation split is used for early stopping (patience 15). Test labels are never used for model selection.
-  - Optimiser: Adam, learning rate 1e-3, batch size 64.
-  - Pretraining and fine-tuning each run for up to 100 epochs.
-- **Checkpoint-selection diagnostic.** `--select-on-test` chooses each neural model's epoch on the test fold. It uses test labels, so it is a diagnostic of how much checkpoint selection matters, not a valid result, and the report keeps it separate.
-- **Embedding collapse.** The cosine loss only pulls positive pairs together, so the encoder can map every student to the same embedding. The script records embedding spread every epoch and warns when it falls below 10 % of its initial value.
-- **Extension, not in the paper.** `--pretrain-loss simsiam` is Eq. 1 with a predictor and stop-gradient. It is used only to investigate the collapse: it is excluded from the Table 4 ablation and labelled `extension` in every report table.
+## 5. Data and preprocessing
 
-### Neural Network Results
+### Dataset
 
-School-grouped split, 936 labelled students per target (the paper's rule), mean over 5 seeds × 5 folds. The standard deviation is across the 25 fold results.
+| | Count |
+|---|---|
+| Students | 6,916 (6,803 in `ECRIDataSet.csv`; all 6,916 rebuilt from `ECRIRawData.csv`) |
+| Schools / teachers | 44 / 172 |
+| Students with a Woodcock label | 946 (almost all Tier 2, at-risk) |
+| Labelled students with no missing reading assessment (paper's rule) | 936 per target |
+| Labelled students with all 16 features | 706 |
 
-| Target | Model | Mean Accuracy | Accuracy SD | Mean PR-AUC | PR-AUC SD |
-|---|---|---:|---:|---:|---:|
-| Word Identification | Logistic Regression (reference) | 0.6285 | 0.0358 | 0.6521 | 0.0547 |
-| Word Identification | XGBoost (reference) | 0.5995 | 0.0334 | 0.6450 | 0.0467 |
-| Word Identification | MLP (Zeros) | 0.5812 | 0.0579 | 0.6238 | 0.0845 |
-| Word Identification | MLP (Mean) | 0.5969 | 0.0537 | 0.6427 | 0.0976 |
-| Word Identification | MLP (Indicator) | 0.5831 | 0.0589 | 0.6153 | 0.0957 |
-| Word Identification | MaskMLP | 0.5714 | 0.0591 | 0.6043 | 0.0823 |
-| Word Attack | Logistic Regression (reference) | 0.5629 | 0.0302 | 0.6563 | 0.0457 |
-| Word Attack | XGBoost (reference) | 0.5791 | 0.0283 | 0.6606 | 0.0275 |
-| Word Attack | MLP (Zeros) | 0.5666 | 0.0367 | 0.6326 | 0.0497 |
-| Word Attack | MLP (Mean) | 0.5768 | 0.0409 | 0.6386 | 0.0471 |
-| Word Attack | MLP (Indicator) | 0.5711 | 0.0313 | 0.6312 | 0.0562 |
-| Word Attack | MaskMLP | 0.5612 | 0.0366 | 0.6360 | 0.0529 |
+### Features (paper Table 3)
 
-With the 706 complete students used by the experiments above (school-grouped split, mean over 3 seeds × 5 folds, SD across the 15 fold results):
+| Group | Features |
+|---|---|
+| Fall reading assessments (8) | `NWFcls`, `NWFwrc` (Nonsense Word Fluency), `ORFwc` (Oral Reading Fluency), `SAwrS`, `SAsrS`, `SAtoS` (Stanford), `RMwidRS`, `RMwdaRS` (Woodcock) |
+| Student (3) | `Gender`, `Tx` (intervention group), `Age1b` (age in months) |
+| Classroom and teacher (5) | `Tier2_N` (at-risk students in class), `TKPctCrct` (teacher knowledge), `grp_rate`, `rcmistot`, `gnrl_fid` (instruction quality / fidelity) |
 
-| Target | Model | Mean Accuracy | Accuracy SD | Mean PR-AUC | PR-AUC SD |
-|---|---|---:|---:|---:|---:|
-| Word Identification | Logistic Regression (reference) | 0.6375 | 0.0643 | 0.6906 | 0.0842 |
-| Word Identification | XGBoost (reference) | 0.6219 | 0.0399 | 0.6741 | 0.1038 |
-| Word Identification | MLP (Zeros) | 0.5988 | 0.0724 | 0.6454 | 0.0879 |
-| Word Identification | MLP (Mean) | 0.5988 | 0.0724 | 0.6454 | 0.0879 |
-| Word Identification | MLP (Indicator) | 0.5629 | 0.0728 | 0.6023 | 0.0987 |
-| Word Identification | MaskMLP | 0.5646 | 0.0648 | 0.6096 | 0.0919 |
-| Word Attack | Logistic Regression (reference) | 0.6005 | 0.0407 | 0.6750 | 0.1079 |
-| Word Attack | XGBoost (reference) | 0.6057 | 0.0536 | 0.6737 | 0.1023 |
-| Word Attack | MLP (Zeros) | 0.5872 | 0.0687 | 0.6564 | 0.0725 |
-| Word Attack | MLP (Mean) | 0.5872 | 0.0687 | 0.6564 | 0.0725 |
-| Word Attack | MLP (Indicator) | 0.5694 | 0.0880 | 0.6461 | 0.0793 |
-| Word Attack | MaskMLP | 0.5924 | 0.0694 | 0.6460 | 0.0742 |
+IDs (`StuID`, `SchlID`, `TeachID`) are never used as features. `SchlID` defines the CV groups.
 
-With complete students only, the Zeros and Mean MLPs are identical, as expected, because there are no missing values to fill. Student-grouped results, the intervention group, the 946-student setting, seed robustness and the comparison with the paper's Table 1 are in the report.
+### Three evaluation-row settings
 
-Main neural-network findings:
+| Setting | Rows per target | Missing values | Used by |
+|---|---|---|---|
+| **Complete** | 706 | None | Baselines, Random Forest, XGBoost, Naive Bayes, SVM, t-SNE; neural sensitivity check |
+| **Paper rule** | 936 | Some classroom features (230 students) | Primary neural-network reproduction and Table 1 comparison |
+| **All labelled** | 946 | Some reading and classroom features | Neural sensitivity check |
 
-- The neural models did not outperform traditional machine learning. Over both splits and both targets, Logistic Regression scored 0.609 accuracy and XGBoost 0.600, against 0.590–0.592 for the MLPs and 0.583 for MaskMLP.
-- MaskMLP's reported advantage over the plain MLPs was not reproduced under our documented training and evaluation choices.
-- Our traditional models are within about 0.02 accuracy of the paper's Table 1, while our neural models are about 0.08 below it. Choosing each neural model's epoch on the test fold (a diagnostic that uses test labels) closes most of that gap, which points to checkpoint selection as the main difference.
-- Cosine pretraining caused embedding collapse in all 22 cosine runs. Two collapse-resistant losses avoided the collapse, and shorter pretraining slowed it, but neither made MaskMLP better than the plain MLPs.
-- Pretraining only on training students gave about the same MaskMLP accuracy (0.585) as pretraining on all students (0.583).
-- MaskMLP did not become the best model with missing inputs, missing tests or scarce labels either (see the robustness extension below).
-- The paper's reported AUC values are reproduced exactly as balanced accuracy.
-- The start-of-year score on the same skill is the most important input for XGBoost on both tasks.
+The paper's rule (exclude students with missing reading assessments) leaves 936 students, and the classroom features still missing among them explain why the paper's Zeros, Mean and Indicator MLPs give different results.
 
-Detailed results are available in:
+### Preprocessing pipeline
 
-- `reports/Supriya_Neural_Network_REPORT.md`
-- `results/neural_network/report/table1_comparison.csv`
-- `results/neural_network/report/robustness.csv`
-- `results/neural_network/report/sensitivity.csv`
-- `results/neural_network/report/collapse.csv`
-- `results/neural_network/main/importance.csv`
-- `results/neural_network/main/loss_ablation.csv`
-- `results/neural_network/main/figures/`
+1. `src/build_dataset.py` builds `data/processed/ecri_combined.csv` from the three raw ECRI files: one row per student, fall features only, constant columns removed, school metadata joined, spring scores and gains added (to build targets only). Column guide: [`data/processed/README.md`](data/processed/README.md).
+2. `notebooks/megha_paper_preprocessing.ipynb` selects the 16 paper features and the 706 complete students and saves `data/processed/paper_complete_706.csv`.
+3. **Everything fitted to data (scaling, imputation, missing flags, feature selection, hyperparameters) is fitted inside the training fold only**, using scikit-learn `Pipeline`s, so no information from the test schools leaks into training.
+4. Neural models: min-max scaling per fold, missing values set to −1 (MaskMLP) or filled per strategy (MLPs).
 
-## Extension: k-Nearest Neighbours
+### Leakage controls
 
-k-nearest neighbours (kNN) was tested as an exploratory model beyond the paper. It uses exactly the same folds and test students as the seed-42 neural-network run, in two variants:
+- Spring scores and gains are never features.
+- Winter (`*_mid`) scores are excluded from all main results.
+- No school appears in both the training and test folds (checked in `megha_paper_preprocessing.ipynb`).
+- Test labels are never used for model selection, except in one clearly labelled diagnostic run (`--select-on-test`).
 
-- `kNN_raw`: the 16 features, scaled on the training fold, with missing values filled and flagged; Euclidean distance.
-- `kNN_MaskMLP_embedding`: the pretrained MaskMLP encoder's embeddings, before fine-tuning; cosine distance. This tests how much information about similar students the pretraining keeps.
+## 6. Experimental setup
 
-For each fold, k (3 to 101) is chosen on the grouped validation split, so test labels are never used to choose it.
+### Cross-validation
 
-School-grouped split, 936 labelled students per target, seed 42, mean over 5 folds:
+- **Five-fold `GroupKFold` by school** (main setting): every school is entirely in one fold, so scores show performance on schools the model has never seen.
+- **Five-fold grouped by student**, as in the paper, reported for the baselines and neural models.
+- The folds are deterministic, so all members' models on the 706 rows use **identical folds**. The neural-network code re-trains Logistic Regression and XGBoost on its own folds and rows as a controlled reference.
+- Neural results: primary setting averaged over **5 seeds (42–46) × 5 folds**; sensitivity settings over 3 seeds.
 
-| Target | Model | Mean Accuracy | Accuracy SD | Mean PR-AUC | PR-AUC SD |
-|---|---|---:|---:|---:|---:|
-| Word Identification | kNN_raw | 0.5879 | 0.0392 | 0.6025 | 0.0684 |
-| Word Identification | kNN_MaskMLP_embedding | 0.4831 | 0.0370 | 0.5395 | 0.0441 |
-| Word Attack | kNN_raw | 0.5501 | 0.0441 | 0.6227 | 0.0777 |
-| Word Attack | kNN_MaskMLP_embedding | 0.5078 | 0.0529 | 0.5866 | 0.0307 |
+### Hyperparameters
 
-kNN worked but did not improve the results. Over both splits and both targets, `kNN_raw` reached 0.572 accuracy, 7th of the 8 models compared. kNN on the MaskMLP embeddings was at chance level (balanced accuracy 0.504), which is direct evidence that the collapsed pretrained embeddings no longer distinguish students.
+| Model | Search space | How chosen |
+|---|---|---|
+| Logistic Regression | `C = 1` (default); tuned check over `C ∈ {0.001 … 100}` | Tuned C chosen inside training folds; gave no gain over C = 1 |
+| Lasso LR | `C ∈ {0.01, 0.03, 0.1, 0.3, 1}`, liblinear | Inner CV on training folds |
+| Ridge LR | `C ∈ {0.001, 0.01, 0.1, 1, 10}` | Inner CV on training folds |
+| Decision Tree / Regressor | `max_depth` grid, `min_samples_leaf = 20` | Inner CV on training folds |
+| SVM | 24 settings: linear with 6 values of C; RBF with 6 C × 3 γ | Inner CV on training folds; other grid sizes compared in `anupama_svm_tuning_check.ipynb` |
+| Random Forest | `n_estimators ∈ {200, 400}`, `max_depth ∈ {None, 10}`, `min_samples_leaf ∈ {1, 2, 5}`, `class_weight = balanced` | Mean PR-AUC across the 5 outer folds (see Section 8) |
+| XGBoost | `n_estimators ∈ {200, 400}`, `max_depth ∈ {2, 3}`, `learning_rate ∈ {0.03, 0.05}`, subsample 0.8, colsample 0.8 | Mean PR-AUC across the 5 outer folds (see Section 8) |
+| kNN | `k ∈ [3, 101]` | Grouped validation split inside each training fold |
+| MLP / MaskMLP | 3 × 64, Adam 1e-3, batch 64, 100 epochs, patience 15, 25 % masking | Fixed to the paper's architecture; early stopping on a grouped validation split |
 
-kNN results are available in:
+Every neural-network setting is stored in the `config.json` of each run under `results/neural_network/`.
 
-- `results/knn_extension/results.csv`
-- `results/knn_extension/selected_k.csv` (k chosen per fold)
-- `results/knn_extension/comparison.csv` and `results/knn_extension/knn_comparison.png` (kNN next to the six models of `results/neural_network/main`)
-- `results/knn_extension/config.json`
+## 7. Results
 
-## Extension: Robustness to Missing Data and Scarce Labels
+### 7.1 All models on the 706 complete students
 
-MaskMLP is designed for incomplete records and unlabelled students, so this extension tests it in exactly those situations, beyond the paper's benchmark:
+School-grouped 5-fold CV, mean over folds. Neural models: mean over 3 seeds × 5 folds.
 
-- **Values missing at test time:** 10–50 % of each test student's known inputs hidden at random.
-- **Whole tests missing:** every score from 1 or 2 of the four start-of-year tests hidden, as when a child is absent on a test day.
-- **Scarce labels:** fine-tuning on only 10–100 % of the labelled students, while pretraining still uses all 6,916.
+| Model | Word ID Acc. | Word ID PR-AUC | Word Attack Acc. | Word Attack PR-AUC |
+|---|---:|---:|---:|---:|
+| Logistic Regression | 0.640 | 0.684 | 0.611 | 0.694 |
+| Lasso (L1) Logistic Regression | 0.640 | 0.692 | 0.606 | 0.687 |
+| Ridge (L2) Logistic Regression | 0.637 | 0.683 | 0.613 | 0.693 |
+| Linear Regression (gain → label) | 0.644 | 0.687 | 0.604 | 0.703 |
+| Decision Tree | 0.636 | 0.649 | 0.558 | 0.624 |
+| Decision Tree Regressor (gain → label) | 0.646 | 0.641 | 0.585 | 0.619 |
+| SVM | 0.637 | 0.697 | 0.585 | 0.658 |
+| Random Forest | 0.638 | 0.692 | 0.586 | 0.669 |
+| XGBoost | 0.618 | 0.684 | 0.615 | 0.679 |
+| Gaussian Naive Bayes | 0.627 | 0.643 | 0.593 | 0.666 |
+| MLP (Mean) | 0.599 | 0.645 | 0.587 | 0.656 |
+| MLP (Indicator) | 0.563 | 0.602 | 0.569 | 0.646 |
+| MaskMLP | 0.565 | 0.610 | 0.592 | 0.646 |
 
-Every model sees exactly the same hidden values and label subsets, all settings are fixed in advance, and results are averaged over 3 seeds, both splits, both targets and 5 folds. Besides the six main models, it tests MaskMLP with the triplet loss and three fine-tuning variants (masked fine-tuning, a frozen encoder, a lower encoder learning rate), plus a control MLP (Mean) trained on the same hidden inputs.
+Fold standard deviations are about 0.04–0.07 for accuracy and 0.04–0.11 for PR-AUC, so most differences between the top models are within noise. Full tables with SDs, precision, recall, ROC AUC and error metrics: `results/baseline_models_cv_summary.csv`, `results/random_forest_cv_summary.csv`, `results/xgboost_cv_summary.csv`, `results/naive_bayes_summary.csv`, `results/neural_network/report/sensitivity.csv`.
 
-Balanced accuracy, all students (0.50 = chance):
+| ROC curves | Precision–recall curves |
+|---|---|
+| ![ROC curves](results/baseline_roc_curves.png) | ![PR curves](results/baseline_precision_recall_curves.png) |
+
+### 7.2 Comparison with the paper's Table 1 (936 students, paper rule)
+
+School-grouped split, all students. Ours: mean over 5 seeds × 5 folds. "Paper AUC" is reproduced by our **balanced accuracy**.
+
+| Target | Model | Paper Acc. | Our Acc. | Gap | Paper "AUC" | Our balanced acc. | Paper rank | Our rank |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Word ID | Logistic Regression | 0.612 | 0.628 | +0.017 | 0.612 | 0.623 | 6 | 1 |
+| Word ID | XGBoost | 0.650 | 0.599 | −0.051 | 0.652 | 0.595 | 5 | 2 |
+| Word ID | MLP (Zeros) | 0.673 | 0.581 | −0.091 | 0.667 | 0.575 | 2 | 5 |
+| Word ID | MLP (Mean) | 0.670 | 0.597 | −0.073 | 0.664 | 0.594 | 4 | 3 |
+| Word ID | MLP (Indicator) | 0.671 | 0.583 | −0.088 | 0.661 | 0.577 | 3 | 4 |
+| Word ID | MaskMLP | 0.673 | 0.571 | −0.101 | 0.669 | 0.569 | 1 | 6 |
+| Word Attack | Logistic Regression | 0.592 | 0.563 | −0.029 | 0.559 | 0.536 | 6 | 5 |
+| Word Attack | XGBoost | 0.609 | 0.579 | −0.030 | 0.582 | 0.562 | 5 | 1 |
+| Word Attack | MLP (Zeros) | 0.654 | 0.567 | −0.087 | 0.630 | 0.520 | 3 | 4 |
+| Word Attack | MLP (Mean) | 0.637 | 0.577 | −0.060 | 0.585 | 0.533 | 4 | 2 |
+| Word Attack | MLP (Indicator) | 0.670 | 0.571 | −0.099 | 0.632 | 0.513 | 1 | 3 |
+| Word Attack | MaskMLP | 0.670 | 0.561 | −0.108 | 0.655 | 0.504 | 2 | 6 |
+
+Summary over all 8 Table 1 settings (2 splits × 2 targets × 2 subsets):
+
+| Model family | Mean accuracy gap, all students | Mean accuracy gap, intervention group |
+|---|---|---|
+| Traditional (LR, XGBoost) | −0.018 (−0.051 to +0.020) | −0.022 |
+| Neural (MLPs, MaskMLP) | −0.080 (−0.108 to −0.049) | −0.132 |
+
+| Paper vs ours, all students | Paper vs ours, intervention group |
+|---|---|
+| ![Paper vs ours](results/neural_network/report/paper_vs_ours_all.png) | ![Paper vs ours, intervention](results/neural_network/report/paper_vs_ours_intervention.png) |
+
+Full table (both splits, both subsets, PR-AUC, ranks): `results/neural_network/report/table1_comparison.csv`. Student-grouped results, seed robustness and paired win/loss counts: report Sections 4–5.
+
+### 7.3 Other reproduced analyses
+
+| Paper analysis | Our result | Reproduced? | Files |
+|---|---|---|---|
+| Feature importance (Fig. 4, Table 5) | Start-of-year score on the same skill is the top feature for XGBoost on both tasks (dropping it costs 0.053 / 0.028 accuracy) and for MaskMLP on Word ID | Yes | `results/neural_network/main/importance.csv`, `results/random_forest_feature_importance.csv` |
+| Accuracy by progress (Fig. 2) | Higher for students with large gains (0.73–0.81) than for those who regressed (0.35–0.55) | Yes | `results/neural_network/main/figures/progress_breakdown_*.png` |
+| AUC values | Equal to balanced accuracy | Yes, exactly | Report Section 3.1 |
+| MaskMLP vs MLP t-test (t = 3.876, p = 0.009) | None of 24 paired comparisons significant (smallest two-sided p = 0.060); the paper's p is one-sided | No | `results/neural_network/main/significance.csv` |
+| t-SNE clusters (Fig. 3) | MaskMLP embeddings collapse; no clear clusters | No | `results/neural_network/main/figures/tsne_mlp_vs_maskmlp.png` |
+| Loss ablation (Table 4) | 11 losses span 0.564–0.615 on Word ID (single seed); cosine ranks 8th, triplet 1st | Partly (within noise) | `results/neural_network/main/loss_ablation.csv` |
+
+### 7.4 Extensions beyond the paper
+
+**Hyperparameter tuning and feature-group ablation (Random Forest, XGBoost).** Tuned XGBoost reaches 0.656 accuracy / 0.712 PR-AUC on Word ID and 0.612 / 0.686 on Word Attack (`results/tuned_model_comparison.csv`; see the caveat in Section 8). Removing the **reading assessments** costs the most PR-AUC (−0.11 to −0.13 on Word ID); removing student or classroom features changes PR-AUC by about ±0.02 (`results/feature_group_ablation_results.csv`).
+
+**Multicollinearity.** Every feature has VIF below 3.5 (highest `SAtoS` = 3.41), so linear coefficients can be read safely (`results/vif.csv`, `results/correlation_matrix.png`).
+
+**Decision-tree overfitting.** Training accuracy rises from 0.67 to 1.00 as depth grows from 2 to 20, while test accuracy falls from 0.65 to 0.57; depth 2–3 is best (`results/decision_tree_overfitting/`).
+
+**SVM tuning check.** Nine grid and random-search variants (2 to 150 settings) give Word Attack accuracy between 0.53 and 0.59; larger searches do not help and the biggest ones do worse, a sign of selection noise with small folds (`results/svm_tuning/`).
+
+**t-SNE of the raw features.** Label agreement among the 10 nearest neighbours is 0.552 (Word ID) and 0.542 (Word Attack), against 0.504 and 0.516 by chance; the intervention group (`Tx`) separates almost perfectly (0.955), showing that t-SNE works but the growth labels are not separable (`results/tsne_by_label.png`, `results/tsne_neighbor_label_agreement.csv`).
+
+**kNN** (936 students, seed 42). `kNN_raw` reaches 0.572 mean accuracy, 7th of 8 models. kNN on the pretrained MaskMLP embeddings is at chance (balanced accuracy 0.504), direct evidence that the collapsed embeddings no longer distinguish students (`results/knn_extension/`).
+
+**Embedding collapse.** Embedding spread falls about 94 % after the first pretraining epoch and to about 0.00001 by epoch 100, in all 22 cosine runs. Contrastive and SimSiam-style losses keep the embeddings spread out (0.026–0.071) but give the same or lower MaskMLP accuracy (0.588 / 0.583 vs 0.587). Shorter pretraining (5 epochs) gives 0.593, still below the best plain MLP (`results/neural_network/report/collapse.csv`, report Sections 3.4 and 3.6).
+
+**Robustness to missing data and scarce labels.** Balanced accuracy, all students, 3 seeds × 2 splits × 2 targets × 5 folds (0.50 = chance):
 
 | Scenario | Logistic Regression | XGBoost | MLP (Mean) | MaskMLP | Best MaskMLP variant |
 |---|---:|---:|---:|---:|---:|
@@ -365,111 +302,181 @@ Balanced accuracy, all students (0.50 = chance):
 | 2 tests missing | 0.565 | 0.535 | 0.553 | 0.504 | 0.512 |
 | 10 % of labels | 0.556 | 0.545 | 0.505 | 0.501 | 0.504 |
 
-No MaskMLP version is the best model in any scenario. The plain MLP with mean filling degrades least as values go missing, and Logistic Regression copes best with missing tests and scarce labels. The fine-tuning variants stay near chance because they rely on the collapsed pretrained encoder. Balanced accuracy is used because a model predicting "progress" for everyone keeps about 0.55 plain accuracy here.
+No MaskMLP variant is best in any scenario, including the ones it was designed for (`results/robustness_extension/`, report Section 10).
 
-The extension was run on Google Colab with section 7 of the notebook. Details are in the report, Section 10.
+## 8. Critical analysis and discussion
 
-Robustness results are available in:
+### Why our neural results differ from the paper
 
-- `results/robustness_extension/results.csv` (every model, condition, seed and fold)
-- `results/robustness_extension/summary.csv` and `results/robustness_extension/verdict.csv` (MaskMLP's margin over the best plain MLP and the best traditional model in each condition)
-- `results/robustness_extension/missing_at_test.png`, `missing_tests.png` and `label_fraction.png`
-- `results/robustness_extension/config.json`
+The authors' code is not public, so these explanations cannot be confirmed. In order of the evidence we have:
 
-## Neural Network Files and Outputs
+1. **Checkpoint selection.** The paper does not describe a validation set. Selecting each neural model's epoch on the test fold lifts every neural model by 0.050–0.061 and shrinks the mean gap to the paper from −0.080 to −0.025, while the traditional models (which have no epochs) are unchanged. This matches the pattern we see: traditional models reproduce, neural ones do not.
+2. **Less training data for the neural models.** Our early stopping holds back 20 % of each training fold, so the neural models train on about 600 students per fold against about 750 for the traditional models.
+3. **Very small labelled set.** With 936 (or 706) students and 16 features, a 3 × 64 MLP has far more parameters than the data can support, and the high fold variance makes small differences unreliable.
+4. **Pretraining gives no benefit.** Cosine pretraining collapses, and avoiding the collapse does not help, which suggests fine-tuning largely overrides whatever the encoder learned.
+5. **Unreported details.** Scaling, learning rate, batch size, number of epochs and checkpoint rule are not given in the paper; ours are documented and configurable.
 
-| File | Purpose |
-|---|---|
-| `notebooks/Supriya_Neural_network_implementation.py` | Experiments: models, cross-validation, analyses, figures |
-| `notebooks/Supriya_Neural_network_report.py` | Paper comparison, sensitivity, robustness and collapse tables. It imports constants and plotting helpers from `Supriya_Neural_network_implementation.py`, so keep both scripts in the same folder. |
-| `notebooks/Supriya_kNN_extension.py` | Exploratory extension, not in the paper: k-nearest neighbours on the same folds. It imports from `Supriya_Neural_network_implementation.py` and changes nothing in it. |
-| `notebooks/Supriya_robustness_extension.py` | Extension, not in the paper: MaskMLP with missing inputs, missing tests and scarce labels. It imports from `Supriya_Neural_network_implementation.py` and changes nothing in it. |
-| `notebooks/Supriya_Neural_Network.ipynb` | The Colab notebook the 28 runs, the kNN extension, the robustness extension and the report tables were made with |
-| `reports/Supriya_Neural_Network_REPORT.md` | Results, methodological checks and conclusions |
-| `requirements.txt` | Python dependencies (minimum versions) |
-| `results/neural_network/` | The experimental evidence behind the report (see below) |
-| `results/knn_extension/` | kNN extension results (see Extension: k-Nearest Neighbours) |
-| `results/robustness_extension/` | Robustness extension results (see Extension: Robustness to Missing Data and Scarce Labels) |
+The paper's own MaskMLP margin over the best plain MLP is small on all students (±0.003 accuracy), and its reported p = 0.009 is a one-sided test. Our failure to reproduce MaskMLP's advantage does not show the published result is wrong; it shows the result did not appear under our documented implementation.
 
-The repository keeps the outputs behind every number in the report. For each of the 28 runs in `results/neural_network/` it keeps:
+### Limitations and sources of error
 
-| File | Contents |
-|---|---|
-| `config.json` | Every setting, the seed and the size of the pretraining pool. Data paths are stored as file names only. |
-| `results.csv` | Per-fold and summary metrics for every model, split, target and subset |
-| `significance.csv` | Paired t-tests over folds |
-| `pretrain_log.csv` | MaskMLP pretraining loss and embedding spread, per epoch |
-| `progress_breakdown.csv` | Accuracy by progress quintile |
+- **Small sample and high variance.** Fold SDs of 0.04–0.10 are as large as most differences between models. Five school-grouped folds of about 140 students each make every estimate noisy.
+- **Optimistic tuned Random Forest / XGBoost.** Their best settings are chosen by mean PR-AUC on the same five folds used to report results (no nested CV), so the tuned numbers in Section 7.4 are optimistically biased. The untuned results in Section 7.1 are the fair comparison. The baseline, SVM and LR models choose settings inside the training folds only.
+- **Possible leakage in the paper's features.** Three of the paper's 16 features (`grp_rate`, `rcmistot`, `gnrl_fid`) describe instruction measured during the school year, so they are not strictly available in the fall. We keep them to match the paper; the feature-group ablation shows removing all classroom features changes PR-AUC by only about ±0.02.
+- **Label noise near the threshold.** The binary label splits a continuous gain at the control-group mean, so students just above and below it are nearly identical but labelled differently. The regression baselines (predict gain, then threshold) perform the same as classifiers, which is consistent with this.
+- **Transductive pretraining.** The default pretraining sees test students' inputs, as in the paper. Training-only pretraining gives the same MaskMLP accuracy (0.585 vs 0.583), so this does not change the conclusions.
+- **Single-seed analyses.** The loss ablation, feature importance, checkpoint diagnostic, pretraining-length runs and kNN extension use one seed.
+- **Different rows across members.** The 706-row results (Section 7.1) and the 936-row neural reproduction (Section 7.2) use different students, so numbers across the two tables should not be compared directly; the neural code re-runs LR and XGBoost on its own rows for a fair comparison.
+- **Software versions.** `requirements.txt` sets minimum versions. An earlier run with older packages gave accuracies within about 0.015 and the same conclusions.
 
-Also kept:
+### Meaningful observations
 
-- `results/neural_network/main/importance.csv`, `results/neural_network/main/loss_ablation.csv` and `results/neural_network/main/raw_verification.json`
-- `results/neural_network/main/figures/`
-- `results/neural_network/report/`, the consolidated tables and charts
+- **Model complexity does not pay off here.** Thirteen models from Naive Bayes to MaskMLP land in a narrow band. The t-SNE neighbour analysis shows why: the fall features carry limited information about spring growth.
+- **Reading assessments carry almost all the signal.** Dropping them costs far more than dropping student or classroom features, and the fall score on the same skill is the single most useful feature.
+- **Word Attack is harder than Word ID** for every model, plausibly because nonsense-word decoding growth depends more on instruction during the year.
+- **Mid-year scores would help a lot.** Adding winter fluency scores raises Logistic Regression ROC AUC by about 0.11–0.13 on the Woodcock targets (`data/processed/README.md`), which suggests a two-stage screening approach (fall, then winter) is more useful in practice than a single fall prediction.
+- **The paper's metric naming matters.** What the paper calls "AUC" is balanced accuracy; comparing our PR-AUC with it would have suggested a large false gap.
+- **Use as decision support only.** At about 0.60–0.65 accuracy these models should help teachers prioritise, not replace professional judgement or formal assessment.
 
-Left out of Git to keep the repository small (about 12 MB of outputs, 204 files, are tracked):
+## 9. Reproducing the results
 
-- the per-student `predictions.csv` and `folds.csv` files (about 68 MB)
-- the per-run figure copies in the other run folders (about 29 MB)
+### Environment
 
-They are kept in the `neural_network_results.zip` downloaded from Colab and can be regenerated with the commands below.
-
-## Running the Neural Network Experiments
-
-The data is not included. Download `ECRIDataSet.csv` and `ECRIRawData.csv` from the authors' repository, [ecri-data/ECRI-Dataset](https://github.com/ecri-data/ECRI-Dataset), and place them in `data/`. Git ignores CSV files there.
-
-The reported experiments were run on Google Colab's CPU runtime with `notebooks/Supriya_Neural_Network.ipynb`, which runs all 28 runs, the kNN extension and the report tables (about 3–3.5 hours). Colab has every dependency preinstalled. Elsewhere, install them with `pip install -r requirements.txt`, which sets minimum versions only. Different library versions run the same code but can shift accuracies slightly (report, Section 7).
-
-All commands and paths are relative to the repository's top folder.
+- Python 3.9+ (results were produced with the Google Colab CPU runtime; an older local run used Python 3.9.12).
+- Install dependencies (minimum versions; Colab already has them):
 
 ```bash
-pip install -r requirements.txt   # not needed on Colab
+pip install -r requirements.txt
+pip install jupyter
+```
 
-# Complete experiment: primary reproduction + feature importance + loss ablation
+### Data
+
+The raw ECRI files are not tracked. Download `ECRIDataSet.csv`, `ECRIRawData.csv` and `MetaData.csv` from [ecri-data/ECRI-Dataset](https://github.com/ecri-data/ECRI-Dataset/tree/main/ECRI) into `data/`. Git ignores CSVs there.
+
+- The `anupama_*` notebooks download the raw files from GitHub automatically if they are not in `data/`.
+- The derived files in `data/processed/` are tracked, so the `megha_*` notebooks run without the raw files. To rebuild them:
+
+```bash
+python src/build_dataset.py
+```
+
+### Traditional models (706 complete students)
+
+Run notebooks from the `notebooks/` folder; outputs go to `results/`.
+
+1. `megha_paper_preprocessing.ipynb` → `data/processed/paper_complete_706.csv` (already tracked).
+2. `anupama_data_collinearity.ipynb` → label check, correlation matrix, VIF.
+3. Model notebooks, in any order:
+   - `anupama_logistic_regression_cv`, `anupama_logistic_regression_tuned_cv`, `anupama_linear_regression_cv`
+   - `anupama_decision_tree_cv`, `anupama_decision_tree_regressor_cv`, `anupama_decision_tree_overfitting`
+   - `anupama_lasso_logistic_regression_cv`, `anupama_ridge_logistic_regression_cv` (run after Lasso), `anupama_svm_cv`, `anupama_svm_tuning_check`
+   - `megha_random_forest_cv`, `megha_xgboost_cv`, `megha_naive_bayes_cv`, `megha_model_tuning_ablation`
+4. Comparison notebooks (read the saved results): `megha_model_comparison.ipynb`, then `anupama_baseline_evaluation.ipynb`.
+5. `anupama_tsne.ipynb` → t-SNE figures.
+
+**Note on the `megha_*` notebooks:** their first cell clones the repository and `cd`s into it, for use on Colab. When running locally from a clone, skip that cell and start Jupyter from the repository root (they read `data/processed/...` and write `results/...` relative to the root). On Colab, change the branch in the clone cell to `main`, since the branches named there have since been merged.
+
+The `*_preliminary.ipynb` notebooks are early experiments on a fixed 70/15/15 split and are not part of the reported results.
+
+### Neural networks, kNN and robustness (936 students)
+
+The reported runs were made on Google Colab's CPU runtime with `notebooks/Supriya_Neural_Network.ipynb`, which runs all 28 runs, the kNN extension and the report tables (about 3–3.5 hours). All commands below are run from the repository root.
+
+```bash
+# Primary reproduction + feature importance + loss ablation
 python notebooks/Supriya_Neural_network_implementation.py --dataset data/ECRIDataSet.csv --raw-dataset data/ECRIRawData.csv --output-dir results/neural_network/main --importance --loss-ablation
+```
 
-# Quick check (reduced epochs, one split and target); writes outside results/, delete the smoke_check folder afterwards
+```bash
+# Quick smoke test (reduced epochs, one split and target; delete smoke_check/ afterwards)
 python notebooks/Supriya_Neural_network_implementation.py --dataset data/ECRIDataSet.csv --raw-dataset data/ECRIRawData.csv --output-dir smoke_check --models neural --group school --target RMwidRS_target --epochs 3 --pretrain-epochs 2 --no-tsne
+```
 
-# Comparison tables (works on any subset of runs)
+```bash
+# Paper comparison, sensitivity, robustness and collapse tables (works on any subset of runs)
 python notebooks/Supriya_Neural_network_report.py --outputs results/neural_network
+```
 
-# Extension: kNN on the same folds (needs results/neural_network/main for the comparison)
+```bash
+# Extension: kNN on the same folds (needs results/neural_network/main)
 python notebooks/Supriya_kNN_extension.py --raw-dataset data/ECRIRawData.csv
+```
 
-# Rebuild only the kNN comparison table and figure from saved kNN results (no retraining)
-python notebooks/Supriya_kNN_extension.py --compare-only
-
+```bash
 # Extension: missing inputs, missing tests and scarce labels (3 seeds)
 python notebooks/Supriya_robustness_extension.py --raw-dataset data/ECRIRawData.csv
 ```
 
-The commands for the seed, scope, evaluation-row, collapse-investigation, pretraining-length and checkpoint-selection runs are listed in the report, Section 8. Run `python notebooks/Supriya_Neural_network_implementation.py --help` for all options.
+The commands for the seed, pretraining-scope, evaluation-row, collapse, pretraining-length and checkpoint-selection runs are in report Section 8. Run `python notebooks/Supriya_Neural_network_implementation.py --help` for all options.
 
-On Windows, keep the folder path short, because paths over 260 characters make figure saving fail.
+**Key options** (all documented in `--help`):
 
-## Team Members
+| Option | Default | Meaning |
+|---|---|---|
+| `--eval-rows` | `assessments` | `assessments` = paper rule (936), `all` = 946, `complete` = 706 |
+| `--pretrain-scope` | `all` | `all` = paper (transductive), `train` = training students only |
+| `--pretrain-loss` | `cosine` | Any of the paper's 11 losses or combinations; `simsiam` is our extension |
+| `--mask-mode` | `exact` | `exact` = 25 % of observed features; `bernoulli` = each feature with p = 0.25 |
+| `--select-on-test` | off | Diagnostic only: picks epochs on test labels |
+| `--models` | all | `neural` to skip the LR / XGBoost reference |
 
-| Team Member | Responsibility |
-|---|---|
-| Anupama Singh | Baseline models (Logistic Regression, Linear Regression, Decision Tree, Decision Tree Regressor); extensions (Lasso, Ridge, SVM); multicollinearity check, model evaluation and t-SNE |
-| Megha Gangal | Random Forest, XGBoost, Gaussian Naive Bayes, hyperparameter tuning, feature ablation, and feature-importance analysis |
-| Supriya Kavitha Venkatesan | MLP (Zeros, Mean, Indicator) and MaskMLP reimplementation: masked self-supervised pretraining on all 6,916 students with the cosine loss, then fine-tuning; school- and student-grouped evaluation on the paper's 936 students per target, compared with Logistic Regression and XGBoost on the same folds and with the paper's Table 1; progress-quintile, t-SNE, feature-importance and loss-ablation analyses; checks of the paper's AUC metric, pretraining scope, evaluation rows, embedding collapse and checkpoint selection; kNN extension |
+**Data checks built into the code.** With `--raw-dataset`, the unfiltered pretraining pool is rebuilt from `ECRIRawData.csv` and checked cell by cell against `ECRIDataSet.csv`, and the labels are rebuilt from raw scores and compared with the released ones; both results are saved to `raw_verification.json`. If the check fails, the script falls back to `ECRIDataSet.csv`.
 
-All team members will contribute to preprocessing, documentation, report writing, presentation preparation, and final review.
+**Outputs kept in Git** (about 12 MB): for each of the 28 runs, `config.json`, `results.csv`, `significance.csv`, `pretrain_log.csv` and `progress_breakdown.csv`, plus `main/figures/` and `report/`. Per-student `predictions.csv` / `folds.csv` (about 68 MB) and per-run figure copies are left out and are regenerated by the commands above.
 
-## Project Structure
+On Windows, keep the folder path short; paths over 260 characters make figure saving fail.
+
+## 10. Repository structure
 
 ```text
 cmpe257-early-reading-prediction/
-│
-├── data/processed/        # derived datasets (raw ECRI CSVs are downloaded, not tracked)
-├── notebooks/
-├── src/
-├── reports/
-├── results/
-│   ├── neural_network/
-│   └── knn_extension/
+├── README.md
 ├── requirements.txt
-└── README.md
+├── 257-01 Final Presentation.pdf
+├── CMPE-257-01_Project-Proposal.pdf
+├── src/
+│   └── build_dataset.py             # raw ECRI CSVs -> data/processed/ecri_combined.csv
+├── data/
+│   └── processed/                   # derived datasets (raw ECRI CSVs are downloaded, not tracked)
+│       ├── README.md                # column guide and leakage rules
+│       ├── ecri_combined.csv        # 5,679 students, 46 columns
+│       ├── paper_complete_706.csv   # 706 complete students, 16 paper features
+│       └── train/validation/test.csv  # preliminary 70/15/15 school split
+├── notebooks/
+│   ├── anupama_*.ipynb              # baselines, Lasso/Ridge/SVM, VIF, t-SNE, evaluation
+│   ├── megha_*.ipynb                # preprocessing, Random Forest, XGBoost, Naive Bayes, tuning, ablation
+│   ├── Supriya_Neural_network_implementation.py   # MLP / MaskMLP experiments (CLI)
+│   ├── Supriya_Neural_network_report.py           # paper comparison and summary tables
+│   ├── Supriya_kNN_extension.py
+│   ├── Supriya_robustness_extension.py
+│   └── Supriya_Neural_Network.ipynb               # Colab driver for all neural runs
+├── reports/
+│   ├── Supriya_Neural_Network_REPORT.md   # full neural-network reproduction report
+│   ├── dataset_summary.md                 # combined-dataset notes
+│   └── Demo.html                          # interactive demo
+└── results/
+    ├── *.csv, *.png                 # traditional-model results and figures
+    ├── decision_tree_overfitting/
+    ├── svm_tuning/
+    ├── knn_extension/
+    ├── robustness_extension/
+    └── neural_network/              # 28 runs: main, seeds, train, all946, complete, contrastive,
+                                     # simsiam, pretrain_epochs, diagnostic_test_selection, report
 ```
+
+## 11. Team and contributions
+
+| Team member | Responsibility |
+|---|---|
+| Anupama Singh | Baseline models (Logistic Regression, Linear Regression, Decision Tree, Decision Tree Regressor); extensions (tuned, Lasso and Ridge Logistic Regression, SVM and SVM tuning check); combined dataset build (`src/build_dataset.py`); multicollinearity check, decision-tree overfitting analysis, baseline evaluation and t-SNE |
+| Megha Gangal | Paper-aligned preprocessing (706-student dataset); Random Forest, XGBoost and Gaussian Naive Bayes; hyperparameter tuning, feature-group ablation and feature-importance analysis |
+| Supriya Kavitha Venkatesan | MLP (Zeros, Mean, Indicator) and MaskMLP reimplementation with pretraining on all 6,916 students; Table 1 reproduction on the paper's 936 students; progress, t-SNE, feature-importance and loss-ablation analyses; checks of the AUC metric, pretraining scope, evaluation rows, embedding collapse and checkpoint selection; kNN and robustness extensions |
+
+All members contributed to preprocessing decisions, documentation, the final presentation and review.
+
+## 12. Citation and license
+
+Shangguan, Z., Huang, Z., Ohn-Bar, E., Ozernov-Palchik, O., Kosty, D., Stoolmiller, M., & Fien, H. (2024). *Scalable Early Childhood Reading Performance Prediction.* NeurIPS Datasets and Benchmarks Track.
+
+The ECRI dataset is licensed CC BY-NC-SA 4.0; the derived files in `data/processed/` are shared under the same license. This project is coursework for CMPE 257 (Machine Learning) at San José State University.
