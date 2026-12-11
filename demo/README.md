@@ -1,5 +1,7 @@
 # Interactive demo: source code
 
+**Live demo:** <https://ragwort15.github.io/cmpe257-early-reading-prediction/reports/Demo.html>
+
 This folder is the source of the interactive demo shown at the presentation. It is plain HTML, CSS and JavaScript with no libraries and no build tools. Running `build.py` combines these files into the single-file version, [`reports/Demo.html`](../reports/Demo.html), which is byte-for-byte the file presented on 20 Nov 2026.
 
 ## Files

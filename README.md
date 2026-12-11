@@ -9,7 +9,8 @@ A reproduction and extension of Shangguan et al., *Scalable Early Childhood Read
 | Final presentation | [`257-01 Final Presentation.pdf`](257-01%20Final%20Presentation.pdf) |
 | Project proposal | [`CMPE-257-01_Project-Proposal.pdf`](CMPE-257-01_Project-Proposal.pdf) |
 | Neural-network report | [`reports/Supriya_Neural_Network_REPORT.md`](reports/Supriya_Neural_Network_REPORT.md) |
-| Interactive demo | [`reports/Demo.html`](reports/Demo.html) (open in a browser); source code in [`demo/`](demo/README.md) |
+| Live demo | [Open the interactive demo](https://ragwort15.github.io/cmpe257-early-reading-prediction/reports/Demo.html) (runs in the browser, nothing to install) |
+| Demo code | [`reports/Demo.html`](reports/Demo.html) (single file); source code in [`demo/`](demo/README.md) |
 
 ## Contents
 
@@ -429,6 +430,8 @@ The commands for the seed, pretraining-scope, evaluation-row, collapse, pretrain
 On Windows, keep the folder path short; paths over 260 characters make figure saving fail.
 
 ### Running the interactive demo
+
+**Live demo:** <https://ragwort15.github.io/cmpe257-early-reading-prediction/reports/Demo.html>
 
 The demo shown at the presentation is [`reports/Demo.html`](reports/Demo.html). It is a single self-contained HTML file: the data, model outputs and charts are all inside it, so it needs no Python, no install and no server.
 
