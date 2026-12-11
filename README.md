@@ -428,6 +428,34 @@ The commands for the seed, pretraining-scope, evaluation-row, collapse, pretrain
 
 On Windows, keep the folder path short; paths over 260 characters make figure saving fail.
 
+### Running the interactive demo
+
+The demo shown at the presentation is [`reports/Demo.html`](reports/Demo.html). It is a single self-contained HTML file: the data, model outputs and charts are all inside it, so it needs no Python, no install and no server.
+
+1. Clone or download the repository:
+
+   ```bash
+   git clone https://github.com/meghagangal362015/cmpe257-early-reading-prediction.git
+   ```
+
+2. Open `reports/Demo.html` in any modern browser (Chrome, Firefox, Safari or Edge), for example by double-clicking it, or from a terminal:
+
+   ```bash
+   open reports/Demo.html        # macOS
+   xdg-open reports/Demo.html    # Linux
+   start reports\Demo.html       # Windows
+   ```
+
+It works offline; only the web fonts are loaded from Google Fonts, and the page falls back to system fonts without them. The same page is hosted at <https://ragwort15.github.io/cmpe257-early-reading-prediction/reports/Demo.html> (the link on the last slide).
+
+| Tab | What it shows |
+|---|---|
+| Paper vs ours | Our results next to the paper's Table 1 |
+| Predict a student | Enter a student's fall Word Identification and Word Attack scores and see each model's prediction, best model first |
+| ECRI dataset | The students, schools and features, how the labels are made, and views of the 16 features (covariance matrix, t-SNE map, multicollinearity) |
+| Models | Each model's results on the same 706 students and school folds, with controls for its settings that show the gap between training and test accuracy |
+| Extended models | The tuning and extension studies, including SVM grid search and the MaskMLP diagnostics |
+
 ## 10. Repository structure
 
 ```text
