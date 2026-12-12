@@ -6,7 +6,7 @@ A reproduction and extension of Shangguan et al., *Scalable Early Childhood Read
 |---|---|
 | Paper | [NeurIPS 2024 D&B](https://papers.neurips.cc/paper_files/paper/2024/hash/862170d83a17b7c2ef3c5a58e7f1992d-Abstract-Datasets_and_Benchmarks_Track.html) |
 | Dataset | [ecri-data/ECRI-Dataset](https://github.com/ecri-data/ECRI-Dataset/tree/main/ECRI) (CC BY-NC-SA 4.0) |
-| Final presentation | [`257-01 Final Presentation.pdf`](257-01%20Final%20Presentation.pdf) |
+| Final presentation | [`257-01 Final Presentation.pdf`][(257-01%20Final%20Presentation.pdf)](https://github.com/meghagangal362015/cmpe257-early-reading-prediction/blob/main/257-01%20Final%20Presentation-Submission.pdf) |
 | Project proposal | [`CMPE-257-01_Project-Proposal.pdf`](CMPE-257-01_Project-Proposal.pdf) |
 | Neural-network report | [`reports/Supriya_Neural_Network_REPORT.md`](reports/Supriya_Neural_Network_REPORT.md) |
 | Live demo | [Open the interactive demo](https://ragwort15.github.io/cmpe257-early-reading-prediction/reports/Demo.html) (runs in the browser, nothing to install) |
