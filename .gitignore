@@ -1,6 +1,8 @@
-# Data: download from github.com/ecri-data/ECRI-Dataset
-ECRIDataSet.csv
-ECRIRawData.csv
+# Data: the three original ECRI files are tracked; other CSVs placed in data/ are not
+data/*.csv
+!data/ECRIDataSet.csv
+!data/ECRIRawData.csv
+!data/MetaData.csv
 
 # Large per-run results (regenerable; kept in the results.zip downloaded from Colab)
 results/neural_network/**/predictions.csv
@@ -12,6 +14,5 @@ results/neural_network/diagnostic_test_selection/figures/
 log_*.txt
 __pycache__/
 .ipynb_checkpoints/
-data/*.csv
 .venv/
 .DS_Store

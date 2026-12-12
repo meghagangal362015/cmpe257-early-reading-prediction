@@ -6,7 +6,7 @@ A reproduction and extension of Shangguan et al., *Scalable Early Childhood Read
 |---|---|
 | Paper | [NeurIPS 2024 D&B](https://papers.neurips.cc/paper_files/paper/2024/hash/862170d83a17b7c2ef3c5a58e7f1992d-Abstract-Datasets_and_Benchmarks_Track.html) |
 | Dataset | [ecri-data/ECRI-Dataset](https://github.com/ecri-data/ECRI-Dataset/tree/main/ECRI) (CC BY-NC-SA 4.0) |
-| Final presentation | [`257-01 Final Presentation.pdf`][(257-01%20Final%20Presentation.pdf)](https://github.com/meghagangal362015/cmpe257-early-reading-prediction/blob/main/257-01%20Final%20Presentation-Submission.pdf) |
+| Final presentation | [`257-01 Final Presentation-Submission.pdf`](257-01%20Final%20Presentation-Submission.pdf) |
 | Project proposal | [`CMPE-257-01_Project-Proposal.pdf`](CMPE-257-01_Project-Proposal.pdf) |
 | Neural-network report | [`reports/Supriya_Neural_Network_REPORT.md`](reports/Supriya_Neural_Network_REPORT.md) |
 | Live demo | [Open the interactive demo](https://ragwort15.github.io/cmpe257-early-reading-prediction/reports/Demo.html) (runs in the browser, nothing to install) |
@@ -33,10 +33,10 @@ A reproduction and extension of Shangguan et al., *Scalable Early Childhood Read
 
 - **The paper's traditional baselines reproduce.** Our Logistic Regression and XGBoost are within about 0.02 accuracy of the paper's Table 1 on the same rows and folds.
 - **The paper's neural-network advantage does not reproduce under our implementation.** Our MLPs and MaskMLP are about 0.08 accuracy below the paper, and MaskMLP is not better than a plain MLP (ranked 5th–6th of 6 models in all 8 Table 1 settings, against 1st–2nd in the paper).
-- **Checkpoint selection is the most likely reason.** Choosing each neural model's epoch on the test fold, a diagnostic that uses test labels, closes most of the gap (from −0.080 to −0.025). The paper does not describe a validation set.
+- **The neural results are very sensitive to checkpoint selection.** Choosing each neural model's epoch on the test fold, a diagnostic that uses test labels, closes most of the gap (from −0.080 to −0.025). This shows how much the choice matters; it does not show how the authors selected their checkpoints.
 - **Simple linear models are as good as anything.** On every setting we ran, Logistic or Linear Regression is within noise of Random Forest, XGBoost, SVM and the neural networks (accuracy about 0.60–0.65, ROC AUC about 0.61–0.68).
 - **The data sets the ceiling.** In a t-SNE projection, high- and low-growth students are mixed: only 55 % of a student's 10 nearest neighbours share their label, against 50 % by chance.
-- **The paper's "AUC" is balanced accuracy.** Every AUC value in the paper's tables equals (sensitivity + specificity) / 2, which we reproduce exactly.
+- **The paper's "AUC" values match balanced accuracy.** In all 10 Table 5 rows we checked, the reported AUC equals (sensitivity + specificity) / 2 to within rounding. ROC AUC computed on 0/1 predictions instead of probabilities gives the same number.
 - **MaskMLP's cosine pretraining collapses.** In all 22 cosine runs the encoder maps every student to almost the same embedding. Collapse-resistant losses avoid this but do not improve accuracy.
 - **The start-of-year score on the same skill is the most important feature**, as in the paper.
 
@@ -44,7 +44,7 @@ A reproduction and extension of Shangguan et al., *Scalable Early Childhood Read
 
 The `main` branch is the **feature-complete version presented at the final presentation on 2026-11-20**. All models, experiments and results shown in the presentation were committed on or before that date.
 
-Changes after the presentation are limited to what the course allows: bug fixes, documentation and README improvements, minor cleanup, and reproducibility fixes. No new models, model changes or new experiments have been added since. The Git history can be used to verify this.
+Changes after the presentation are limited to what the course allows: bug fixes, documentation and README improvements, minor cleanup, and reproducibility fixes. No new models, model changes or new experiments have been added since. The presented demo (`reports/Demo.html`) was committed to the `anupama` branch on 2026-11-19 and merged into `main`, unchanged, on 2026-12-11 together with its source in `demo/`. The Git history can be used to verify this.
 
 ## 3. The paper: problem, motivation and contributions
 
@@ -123,7 +123,7 @@ Neural models: Adam, learning rate 1e-3, batch size 64, up to 100 pretraining an
 | Metric | Definition | Why |
 |---|---|---|
 | Accuracy | Share of correct labels at threshold 0.5 | Paper's main metric |
-| Balanced accuracy | (sensitivity + specificity) / 2 | Equals the paper's reported "AUC" values; robust to the 55/45 class split |
+| Balanced accuracy | (sensitivity + specificity) / 2 | Matches the paper's reported "AUC" values (10 of 10 Table 5 rows checked); robust to the 55/45 class split |
 | PR-AUC | Area under the precision–recall curve (average precision) | The metric the paper's text names; uses probabilities |
 | ROC AUC | Area under the ROC curve | Threshold-free ranking quality |
 | Fold SD | Standard deviation over the 5 folds (or seeds × folds) | Shows how much results vary between groups of schools |
@@ -275,7 +275,7 @@ Full table (both splits, both subsets, PR-AUC, ranks): `results/neural_network/r
 |---|---|---|---|
 | Feature importance (Fig. 4, Table 5) | Start-of-year score on the same skill is the top feature for XGBoost on both tasks (dropping it costs 0.053 / 0.028 accuracy) and for MaskMLP on Word ID | Yes | `results/neural_network/main/importance.csv`, `results/random_forest_feature_importance.csv` |
 | Accuracy by progress (Fig. 2) | Higher for students with large gains (0.73–0.81) than for those who regressed (0.35–0.55) | Yes | `results/neural_network/main/figures/progress_breakdown_*.png` |
-| AUC values | Equal to balanced accuracy | Yes, exactly | Report Section 3.1 |
+| AUC values | Equal to balanced accuracy in all 10 Table 5 rows checked | Definition matched | `results/neural_network/report/auc_interpretation.csv`, report Section 3.1 |
 | MaskMLP vs MLP t-test (t = 3.876, p = 0.009) | None of 24 paired comparisons significant (smallest two-sided p = 0.060); the paper's p is one-sided | No | `results/neural_network/main/significance.csv` |
 | t-SNE clusters (Fig. 3) | MaskMLP embeddings collapse; no clear clusters | No | `results/neural_network/main/figures/tsne_mlp_vs_maskmlp.png` |
 | Loss ablation (Table 4) | 11 losses span 0.564–0.615 on Word ID (single seed); cosine ranks 8th, triplet 1st | Partly (within noise) | `results/neural_network/main/loss_ablation.csv` |
@@ -313,7 +313,7 @@ No MaskMLP variant is best in any scenario, including the ones it was designed f
 
 The authors' code is not public, so these explanations cannot be confirmed. In order of the evidence we have:
 
-1. **Checkpoint selection.** The paper does not describe a validation set. Selecting each neural model's epoch on the test fold lifts every neural model by 0.050–0.061 and shrinks the mean gap to the paper from −0.080 to −0.025, while the traditional models (which have no epochs) are unchanged. This matches the pattern we see: traditional models reproduce, neural ones do not.
+1. **Checkpoint selection.** The paper does not describe a validation set. Selecting each neural model's epoch on the test fold lifts every neural model by 0.050–0.061 and shrinks the mean gap to the paper from −0.080 to −0.025, while the traditional models (which have no epochs) are unchanged. This is consistent with the pattern we see (traditional models reproduce, neural ones do not), but it is a sensitivity check, not evidence of how the authors chose their checkpoints.
 2. **Less training data for the neural models.** Our early stopping holds back 20 % of each training fold, so the neural models train on about 600 students per fold against about 750 for the traditional models.
 3. **Very small labelled set.** With 936 (or 706) students and 16 features, a 3 × 64 MLP has far more parameters than the data can support, and the high fold variance makes small differences unreliable.
 4. **Pretraining gives no benefit.** Cosine pretraining collapses, and avoiding the collapse does not help, which suggests fine-tuning largely overrides whatever the encoder learned.
@@ -337,7 +337,7 @@ The paper's own MaskMLP margin over the best plain MLP is small on all students 
 - **Model complexity does not pay off here.** Thirteen models from Naive Bayes to MaskMLP land in a narrow band. The t-SNE neighbour analysis shows why: the fall features carry limited information about spring growth.
 - **Reading assessments carry almost all the signal.** Dropping them costs far more than dropping student or classroom features, and the fall score on the same skill is the single most useful feature.
 - **Mid-year scores would help a lot.** Adding winter fluency scores raises Logistic Regression ROC AUC by about 0.11–0.13 on the Woodcock targets (`data/processed/README.md`), which suggests a two-stage screening approach (fall, then winter) is more useful in practice than a single fall prediction.
-- **The paper's metric naming matters.** What the paper calls "AUC" is balanced accuracy; comparing our PR-AUC with it would have suggested a large false gap.
+- **The paper's metric naming matters.** The paper's "AUC" values match balanced accuracy, which is also what ROC AUC gives on 0/1 predictions; comparing our PR-AUC with it would have suggested a large false gap.
 - **Use as decision support only.** At about 0.60–0.65 accuracy these models should help teachers prioritise, not replace professional judgement or formal assessment.
 
 ## 9. Reproducing the results
@@ -345,19 +345,21 @@ The paper's own MaskMLP margin over the best plain MLP is small on all students 
 ### Environment
 
 - Python 3.9+ (results were produced with the Google Colab CPU runtime; an older local run used Python 3.9.12).
-- Install dependencies (minimum versions; Colab already has them):
+- Clone the repository and install the dependencies (minimum versions; Colab already has them):
 
 ```bash
+git clone https://github.com/meghagangal362015/cmpe257-early-reading-prediction.git
+cd cmpe257-early-reading-prediction
 pip install -r requirements.txt
 pip install jupyter
 ```
 
 ### Data
 
-The raw ECRI files are not tracked. Download `ECRIDataSet.csv`, `ECRIRawData.csv` and `MetaData.csv` from [ecri-data/ECRI-Dataset](https://github.com/ecri-data/ECRI-Dataset/tree/main/ECRI) into `data/`. Git ignores CSVs there.
+All data needed to reproduce the results is included, so no download is required:
 
-- The `anupama_*` notebooks download the raw files from GitHub automatically if they are not in `data/`.
-- The derived files in `data/processed/` are tracked, so the `megha_*` notebooks run without the raw files. To rebuild them:
+- `data/` holds the three original ECRI files (`ECRIDataSet.csv`, `ECRIRawData.csv` and `MetaData.csv`), unmodified copies from [ecri-data/ECRI-Dataset](https://github.com/ecri-data/ECRI-Dataset/tree/main/ECRI). The `anupama_*` notebooks and the neural-network, kNN and robustness scripts read them.
+- `data/processed/` holds the files we derived from them, which the `megha_*` notebooks read. To rebuild `ecri_combined.csv` and the train/validation/test files:
 
 ```bash
 python src/build_dataset.py
@@ -377,13 +379,24 @@ Run notebooks from the `notebooks/` folder; outputs go to `results/`.
 4. Comparison notebooks (read the saved results): `megha_model_comparison.ipynb`, then `anupama_baseline_evaluation.ipynb`.
 5. `anupama_tsne.ipynb` → t-SNE figures.
 
-**Note on the `megha_*` notebooks:** their first cell clones the repository and `cd`s into it, for use on Colab. When running locally from a clone, skip that cell and start Jupyter from the repository root (they read `data/processed/...` and write `results/...` relative to the root). On Colab, change the branch in the clone cell to `main`, since the branches named there have since been merged.
+**Note on the `megha_*` notebooks:** they were written for Colab. Their first cell clones the repository, and all their paths are relative to the repository root.
+
+- **Locally:** replace the contents of the first cell with `%cd ..`, so the notebook runs from the repository root. Skip the last cell of `megha_random_forest_cv` and `megha_xgboost_cv`, which only downloads files from Colab.
+- **On Colab:** change the branch in the first cell to `main` (`git clone -b main ...`). The branches named there are old, and `megha-model-extension` no longer exists.
 
 The `*_preliminary.ipynb` notebooks are early experiments on a fixed 70/15/15 split and are not part of the reported results.
 
 ### Neural networks, kNN and robustness (936 students)
 
-The reported runs were made on Google Colab's CPU runtime with `notebooks/Supriya_Neural_Network.ipynb`, which runs all 28 runs, the kNN extension and the report tables (about 3–3.5 hours). All commands below are run from the repository root.
+The reported runs were made on Google Colab's CPU runtime with `notebooks/Supriya_Neural_Network.ipynb`, which runs all 28 runs, the kNN extension and the report tables (about 3–3.5 hours).
+
+**On Colab** (recommended for the full set of runs):
+
+1. Open `notebooks/Supriya_Neural_Network.ipynb` in Colab and run Section 1 (mounts Google Drive, where results are saved) and Section 2 (downloads the ECRI data).
+2. Upload the four `notebooks/Supriya_*.py` files into the `notebooks/` folder that Section 2 creates.
+3. Run the remaining sections in order. Finished runs are skipped if the session restarts.
+
+**Locally**, run the commands below from the repository root.
 
 ```bash
 # Primary reproduction + feature importance + loss ablation
@@ -467,7 +480,7 @@ It works offline; only the web fonts are loaded from Google Fonts, and the page 
 cmpe257-early-reading-prediction/
 ├── README.md
 ├── requirements.txt
-├── 257-01 Final Presentation.pdf
+├── 257-01 Final Presentation-Submission.pdf
 ├── CMPE-257-01_Project-Proposal.pdf
 ├── demo/                            # interactive demo source (see demo/README.md)
 │   ├── index.html, css/, js/        # page, styles, app logic and data
@@ -475,7 +488,10 @@ cmpe257-early-reading-prediction/
 ├── src/
 │   └── build_dataset.py             # raw ECRI CSVs -> data/processed/ecri_combined.csv
 ├── data/
-│   └── processed/                   # derived datasets (raw ECRI CSVs are downloaded, not tracked)
+│   ├── ECRIDataSet.csv              # original ECRI file: filtered dataset
+│   ├── ECRIRawData.csv              # original ECRI file: raw scores, all students
+│   ├── MetaData.csv                 # original ECRI file: school-level information
+│   └── processed/                   # datasets derived from the three files above
 │       ├── README.md                # column guide and leakage rules
 │       ├── ecri_combined.csv        # 5,679 students, 46 columns
 │       ├── paper_complete_706.csv   # 706 complete students, 16 paper features
@@ -516,4 +532,4 @@ All members contributed to preprocessing decisions, documentation, the final pre
 
 Shangguan, Z., Huang, Z., Ohn-Bar, E., Ozernov-Palchik, O., Kosty, D., Stoolmiller, M., & Fien, H. (2024). *Scalable Early Childhood Reading Performance Prediction.* NeurIPS Datasets and Benchmarks Track.
 
-The ECRI dataset is licensed CC BY-NC-SA 4.0; the derived files in `data/processed/` are shared under the same license. This project is coursework for CMPE 257 (Machine Learning) at San José State University.
+The [ECRI dataset](https://github.com/ecri-data/ECRI-Dataset) is the work of the authors above, licensed [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/). The original files in `data/` are included unmodified, and the derived files in `data/processed/` are shared under the same license. This project is coursework for CMPE 257 (Machine Learning) at San José State University.
