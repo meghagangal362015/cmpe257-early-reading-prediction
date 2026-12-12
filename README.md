@@ -523,7 +523,7 @@ cmpe257-early-reading-prediction/
 | Team member | Responsibility |
 |---|---|
 | Anupama Singh | Baseline models (Logistic Regression, Linear Regression, Decision Tree, Decision Tree Regressor); extensions (tuned, Lasso and Ridge Logistic Regression, SVM and SVM tuning check); combined dataset build (`src/build_dataset.py`); multicollinearity check, decision-tree overfitting analysis, baseline evaluation and t-SNE; interactive demo (`reports/Demo.html`) |
-| Megha Gangal | Paper-aligned preprocessing (706-student dataset); Random Forest, XGBoost and Gaussian Naive Bayes; hyperparameter tuning, feature-group ablation and feature-importance analysis |
+| Megha Gangal | Prepared the complete-data subset for the traditional-model experiments (706 labeled students and 16 input features); implemented and evaluated Random Forest, XGBoost, and Gaussian Naive Bayes using five-fold cross-validation grouped by school; performed hyperparameter tuning, feature-group ablation, permutation-based feature-importance analysis, model comparison, and interpretation of the experimental results. |
 | Supriya Kavitha Venkatesan | MLP (Zeros, Mean, Indicator) and MaskMLP reimplementation with pretraining on all 6,916 students; Table 1 reproduction on the paper's 936 students; progress, t-SNE, feature-importance and loss-ablation analyses; checks of the AUC metric, pretraining scope, evaluation rows, embedding collapse and checkpoint selection; kNN and robustness extensions |
 
 All members contributed to preprocessing decisions, documentation, the final presentation and review.
