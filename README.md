@@ -36,7 +36,7 @@ A reproduction and extension of Shangguan et al., *Scalable Early Childhood Read
 - **The neural results are very sensitive to checkpoint selection.** Choosing each neural model's epoch on the test fold, a diagnostic that uses test labels, closes most of the gap (from −0.080 to −0.025). This shows how much the choice matters; it does not show how the authors selected their checkpoints.
 - **Simple linear models are as good as anything.** On every setting we ran, Logistic or Linear Regression is within noise of Random Forest, XGBoost, SVM and the neural networks (accuracy about 0.60–0.65, ROC AUC about 0.61–0.68).
 - **The data sets the ceiling.** In a t-SNE projection, high- and low-growth students are mixed: only 55 % of a student's 10 nearest neighbours share their label, against 50 % by chance.
-- **The paper's "AUC" values match balanced accuracy.** In all 10 Table 5 rows we checked, the reported AUC equals (sensitivity + specificity) / 2 to within rounding. ROC AUC computed on 0/1 predictions instead of probabilities gives the same number.
+- **The paper's "AUC" values match balanced accuracy.** In all 10 Table 1 rows we checked, the reported AUC equals (sensitivity + specificity) / 2 to within rounding. ROC AUC computed on 0/1 predictions instead of probabilities gives the same number.
 - **MaskMLP's cosine pretraining collapses.** In all 22 cosine runs the encoder maps every student to almost the same embedding. Collapse-resistant losses avoid this but do not improve accuracy.
 - **The start-of-year score on the same skill is the most important feature**, as in the paper.
 
