@@ -44,7 +44,7 @@ A reproduction and extension of Shangguan et al., *Scalable Early Childhood Read
 
 The `main` branch is the **feature-complete version presented at the final presentation on 2026-11-20**. All models, experiments and results shown in the presentation were committed on or before that date.
 
-Changes after the presentation are limited to what the course allows: bug fixes, documentation and README improvements, minor cleanup, and reproducibility fixes. No new models, model changes or new experiments have been added since. The presented demo (`reports/Demo.html`) was committed to the `anupama` branch on 2026-11-19 and merged into `main`, unchanged, on 2026-12-11 together with its source in `demo/`. The Git history can be used to verify this.
+Changes after the presentation are limited to what the course allows: bug fixes, documentation and README improvements, minor cleanup, and reproducibility fixes. No new models, model changes or new experiments have been added since. The presentation slides were updated on 2026-12-11 for the final submission (`257-01 Final Presentation-Submission.pdf`). The presented demo (`reports/Demo.html`) was committed to the `anupama` branch on 2026-11-19 and merged into `main`, unchanged, on 2026-12-11 together with its source in `demo/`. The Git history can be used to verify this.
 
 ## 3. The paper: problem, motivation and contributions
 
@@ -522,7 +522,7 @@ cmpe257-early-reading-prediction/
 
 | Team member | Responsibility |
 |---|---|
-| Anupama Singh | Baseline models (Logistic Regression, Linear Regression, Decision Tree, Decision Tree Regressor); extensions (tuned, Lasso and Ridge Logistic Regression, SVM and SVM tuning check); combined dataset build (`src/build_dataset.py`); multicollinearity check, decision-tree overfitting analysis, baseline evaluation and t-SNE; interactive demo (`reports/Demo.html`) |
+| Anupama Singh | Baseline models (Logistic Regression, Linear Regression, Decision Tree, Decision Tree Regressor); extensions (tuned, Lasso and Ridge Logistic Regression, SVM and SVM tuning check); combined dataset build (`src/build_dataset.py`); multicollinearity check, decision-tree overfitting analysis, baseline evaluation and t-SNE; interactive demo (`reports/Demo.html`, source in `demo/`) |
 | Megha Gangal | Prepared the complete-data subset for the traditional-model experiments (706 labeled students and 16 input features); implemented and evaluated Random Forest, XGBoost, and Gaussian Naive Bayes using five-fold cross-validation grouped by school; performed hyperparameter tuning, feature-group ablation, permutation-based feature-importance analysis, model comparison, and interpretation of the experimental results. |
 | Supriya Kavitha Venkatesan | MLP (Zeros, Mean, Indicator) and MaskMLP reimplementation with pretraining on all 6,916 students; Table 1 reproduction on the paper's 936 students; progress, t-SNE, feature-importance and loss-ablation analyses; checks of the AUC metric, pretraining scope, evaluation rows, embedding collapse and checkpoint selection; kNN and robustness extensions |
 

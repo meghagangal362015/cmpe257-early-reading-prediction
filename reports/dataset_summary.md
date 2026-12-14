@@ -2,6 +2,8 @@
 
 Nov 3, 2026 · Anupama Singh
 
+> **Note:** this is a snapshot from 3 Nov 2026, early in the project. Some files listed below were later renamed or removed, and the original ECRI files are now tracked in `data/`. See the main [README](../README.md) for the current layout.
+
 ## Overview
 
 The `anupama` branch of [cmpe257-early-reading-prediction](https://github.com/meghagangal362015/cmpe257-early-reading-prediction) holds the baseline models (pushed in commit `fd80850`) and, in the following commit, a new combined dataset and this report.
@@ -19,7 +21,7 @@ The combined dataset puts all ECRI students with a target into one table of 5,67
 | `notebooks/03_evaluation.ipynb` | School vs student split, leakage check, two plots | Pushed |
 | `src/data.py`, `src/__init__.py` | Shared loader for the 946 Woodcock students and CV splits | Pushed |
 | `results/` (5 CSVs, 2 PNGs) | Result tables and plots from notebooks 01-03 | Pushed |
-| `.gitignore`, `requirements.txt` | Setup files; original ECRI CSVs are ignored | Pushed |
+| `.gitignore`, `requirements.txt` | Setup files; original ECRI CSVs were ignored at the time (now tracked in `data/`) | Pushed |
 | `src/build_dataset.py` | Builds the combined dataset and the split from the 3 original ECRI files | Added with this report |
 | `data/processed/ecri_combined.csv` | All 5,679 students, 46 columns, with a `split` column | Added with this report |
 | `data/processed/train.csv` | 3,993 students | Added with this report |
